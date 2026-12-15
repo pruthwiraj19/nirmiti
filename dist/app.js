@@ -27,6 +27,64 @@ range(6,[['Crabtree Athena Switch','6 A · 2-way'],['Crabtree Athena Socket','6 
 range(7,[...wires('FR House Wire',[1,1.5,4]),...wires('FRLS House Wire',[1.5,2.5,4]),...wires('FinoUltra House Wire',[1.5,2.5])])
 range(8,[...bars('SAIL SeQR TMT',[8,10,12,20,25]),...bars('SAIL TMT Fe 500D',[10,12,16])])
 const normal=s=>s.toLowerCase().replace(/²/g,'2').replace(/[^a-z0-9.]/g,'')
+const sources={
+ ut:'https://www.ultratechcement.com/for-homebuilders/products/overview',
+ www:'https://www.tatatiscon.co.in/',
+ js:'https://www.jswneosteel.in/products',
+ ac:'https://www.acchelp.in/all-products/cement',
+ fin:'https://finolex.com/ProductPage/SubCat/House-Wires',
+ p123:'https://polycab.com/wires/polycab-green-wireplus/c',
+ p223:'https://polycab.com/wires/polycaboptima-plus/c',
+ p323:'https://polycab.com/wires/etira-house-wires/c'
+}
+const guides={
+0:['ut23','Cement binds sand and stone as the mix hardens. Check the bag for the cement type.','General building work, from mortar to concrete, depending on the grade.'],
+1:['www11','The ribbed surface grips concrete. The 550SD grade combines strength with the ability to bend before breaking.','Reinforced beams, columns and slabs specified for 550SD.'],
+2:['','FR means flame retardant. The insulation limits flame spread along the wire.','Indoor lighting and power circuits sized by an electrician.'],
+3:['','A general cement listing. The bag marking identifies the exact blend.','Brickwork, plaster or concrete when the specified type matches the bag.'],
+4:['','The cement type determines how quickly the mix gains strength. Ask for the grade before ordering.','General building work where the supplier can match the project specification.'],
+5:['js12','Fe 550D combines a high yield strength with extra ductility, allowing the bar to stretch under load.','Concrete foundations, beams and columns designed for Fe 550D.'],
+6:['','A one-way switch controls a light from one place. A pair of two-way switches lets you control it from two places.','One-way for a room entrance or two-way for stairs and long hallways.'],
+7:['fin5','Flame-retardant insulation helps slow the spread of flame along the cable.','Fixed indoor wiring in conduits for lights and sockets.'],
+8:['','Thermo-mechanical treatment gives these ribbed bars a hard outer layer and a more flexible core.','Reinforcing concrete in house foundations, beams and slabs. Confirm the steel grade.'],
+9:['ut27','Water-repellent properties help reduce moisture entering the concrete.','Roofs and exterior work exposed to monsoon rain. Follow the roof waterproofing plan as well.'],
+10:['ut29','This blended cement produces a workable mix that is easier to spread and finish.','Brick joints, plaster and general concrete work where blended cement is specified.'],
+11:['ut31','A blended cement designed for long-term durability and a dense concrete mix.','Foundations and other concrete elements where the design calls for this blend.'],
+12:['','Ordinary Portland cement develops strength relatively quickly. The number 53 refers to a standard mortar strength test.','Structural concrete and precast work where early strength matters.'],
+13:['','Pozzolanic materials react over time, helping reduce heat build-up and water penetration.','Masonry, plaster and concrete with adequate curing time.'],
+14:['','Ground blast-furnace slag helps reduce permeability and improve resistance to some salts.','Foundations and coastal structures where the engineer specifies slag cement.'],
+19:['www13','CRS means corrosion-resistant steel. The alloy helps slow rust in demanding conditions.','Concrete exposed to coastal air, humidity or saline soil.'],
+22:['www12','Pre-bent steel stirrups surround the main reinforcement and help resist shear forces.','Beam and column reinforcement cages. Include the link dimensions from your drawing.'],
+26:['p123','A house wire range with insulation designed to limit fire and smoke hazards.','Concealed residential circuits where the wiring plan calls for enhanced fire performance.'],
+28:['p223','The LF FR marking indicates lead-free, flame-retardant insulation.','Fixed wiring for home lighting and power points.'],
+30:['p323','A single-core house wire supplied in coils with different conductor sizes.','Indoor conduit runs. Match the conductor size to the approved circuit plan.'],
+32:['','A roof-focused cement blend designed to produce a dense concrete slab.','Casting roof slabs. Drainage and waterproofing still need separate planning.'],
+33:['','Water-repellent cement helps limit moisture absorption in the finished material.','Rain-exposed walls and other areas prone to dampness.'],
+34:['','Composite cement combines clinker with supplementary materials such as fly ash and slag.','General concrete and masonry where a composite blend is allowed.'],
+35:['','A Portland cement range designed for early strength development. Confirm the grade on the bag.','Concrete or precast work with an early strength requirement.'],
+36:['ac31','Water-repellent particles help limit moisture absorption.','Exterior walls and roof work exposed to rain and dampness.'],
+37:['ac32','Performance additives help the mix bond and develop strength in concrete.','Reinforced roof slabs, beams and columns.'],
+38:['ac33','The blend is designed for continued strength gain as the cement cures.','General house construction, including foundations and masonry.'],
+39:['ac29','Finely ground cement with a fast-setting formulation gives crews less time to place the mix.','Reinforced concrete work where the team has planned for a shorter setting window.'],
+44:['js16','Corrosion-resistant reinforcement helps slow rust from salt and moisture exposure.','Coastal buildings and concrete in damp or aggressive environments.'],
+47:['js15','A higher yield strength grade that resists permanent deformation under load.','Heavily loaded structural elements specifically designed for grade 600.'],
+50:['','A three-pin socket includes an earth contact and accepts compatible 6 A plugs.','Low-load devices such as lamps and chargers. Check the plug and appliance rating.'],
+51:['','Insulated single-core wire comes in several conductor sizes. Check the fire and temperature ratings on the pack.','Concealed home wiring where the electrician specifies this insulation type.'],
+55:['','A miniature circuit breaker trips during overloads or short circuits. It does not provide earth-leakage protection.','A distribution board circuit designed for a 16 A single-pole breaker.'],
+59:['fin6','Flamegard insulation limits flame spread and reduces smoke compared with ordinary PVC insulation.','Indoor wiring where smoke reduction is important, including shared corridors.'],
+62:['fin7','A premium insulated house wire range. Verify the insulation class and conductor size on the coil.','Fixed wiring in new homes or replacement circuits specified by your electrician.'],
+69:['','Fe 500D is a ductile steel grade. It can stretch under load before breaking.','Reinforced concrete frames designed for Fe 500D.']
+}
+function guideKey(i){return data.findIndex(x=>x[0]===data[i][0]&&x[1]===data[i][1])}
+function guide(i){
+ const [pic,feature,use]=guides[guideKey(i)]
+ const source=sources[pic]||sources[pic.replace(/\d+$/,'')]
+ return `<div class=learn>${pic?`<a class=shot href="${source}" target="_blank" rel="noopener"><img loading="lazy" src="products/${pic}.webp" alt="${data[i][1]}"><span>Manufacturer ↗</span></a>`:''}<div><h3>${data[i][1]}</h3><p><b>Key feature</b> ${feature}</p><p><b>Typical use</b> ${use}</p></div></div>`
+}
+function cover(ids,b){
+ const pic=ids.map(i=>guides[guideKey(i)][0]).find(Boolean)
+ return pic?`<img src="products/${pic}.webp" alt="">`:`<span class=wordmark>${b.name}</span>`
+}
 function matches(b){
  const terms=q.value.trim().split(/\s+/).map(normal)
  return b.ids.filter(i=>{
@@ -45,7 +103,7 @@ grid.innerHTML=brands.map(b=>{
  if((cat&&cat!==b.type)||!ids.length)return ''
  const samples=[...new Set(ids.map(i=>data[i][1].replace(b.name+' ','')))].slice(0,3)
  const label=q.value.trim()?'match':'option'
- return `<button class="card brand" onclick="browse(${b.id})"><span class=pic><img src="p${b.img}.jpg" alt=""></span><span class=info><strong>${cats[b.type]}</strong><span class=brandname>${b.name}</span><span class=sample>${samples.join(' · ')}</span><span class=explore>View ${ids.length} ${label}${ids.length===1?'':label==='match'?'es':'s'} <span>→</span></span></span></button>`
+ return `<button class="card brand" onclick="browse(${b.id})"><span class=pic>${cover(ids,b)}</span><span class=info><strong>${cats[b.type]}</strong><span class=brandname>${b.name}</span><span class=sample>${samples.join(' · ')}</span><span class=explore>View ${ids.length} ${label}${ids.length===1?'':label==='match'?'es':'s'} <span>→</span></span></span></button>`
 }).join('')||'<p>No matches. Try another brand or material.</p>'
 }
 function browse(id,all=false){
@@ -56,9 +114,9 @@ function browse(id,all=false){
  if(!groups.has(name))groups.set(name,[])
  groups.get(name).push(i)
  }
- show(b.name,`<p>${cats[b.type]} · ${ids.length} of ${b.ids.length} options</p>
+ show(b.name,`<p>${cats[b.type]} · ${ids.length} of ${b.ids.length} options</p><p class=advice>${b.type===3?"Have an electrician confirm ratings and wire sizes.":"Follow your engineer’s specified grade and dimensions."} Photos show product ranges. Check the selected size below.</p>
  ${ids.length<b.ids.length?'<button class=edit onclick="browse('+id+',true)">Show full range →</button>':''}
- ${Array.from(groups,([name,variants])=>`<div class=family><h3>${name}</h3>${variants.map(i=>`<div class="row variant"><span>${data[i][2]}</span><button class="${cart[i]?'dark':''}" onclick="pick(${i},this)">${cart[i]?'✓ In basket':'+ Add'}</button></div>`).join('')}</div>`).join('')}
+ ${Array.from(groups,([name,variants])=>`<div class=family>${guide(variants[0])}${variants.map(i=>`<div class="row variant"><span>${data[i][2]}</span><button class="${cart[i]?'dark':''}" onclick="pick(${i},this)">${cart[i]?'✓ In basket':'+ Add'}</button></div>`).join('')}</div>`).join('')}
  <div class="row actions"><button onclick="d.close()">Keep browsing</button><button class=dark onclick="basket()">Basket (<span id=total>${count.textContent}</span>)</button></div>`)
  d.scrollTop=0
 }
