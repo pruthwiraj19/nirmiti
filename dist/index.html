@@ -28,15 +28,350 @@ dialog:has(.family){width:min(94%,760px);max-height:88dvh}
 #upiReview{text-align:center;overflow-wrap:anywhere}#upiReview strong{font-size:28px}#upiReview svg{width:min(240px,100%);height:auto;stroke:none;fill:black;display:block;margin:auto}
 @media(max-width:430px){.tools button:last-child{font-size:12px}.tools button:last-child svg{display:none}#place{max-width:32vw}}
 </style>
-<header><div class=logo><img src="nirmiti.svg" alt="">Nirmiti</div><label><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id=q type=search placeholder="Search materials, brands or products" aria-label="Search products"></label>
-<button onclick="calc()"><svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 7h8M8 12h1m3 0h.1m3 0h1M8 17h1m3 0h.1m3 0h1"/></svg><span>Calculator</span></button>
-<button class=dark onclick="basket()"><svg viewBox="0 0 24 24"><path d="M2 9h20l-3 11H5ZM7 9l4-6m6 6-4-6M10 13v3m4-3v3"/></svg>Basket <b id=count>0</b></button></header>
-<main><div class=tools><button onclick="locationForm()"><svg viewBox="0 0 24 24"><path d="M12 22S4 14 4 10a8 8 0 1 1 16 0c0 4-8 12-8 12Z"/><circle cx="12" cy="10" r="3"/></svg><span id=place></span>⌄</button><button onclick="payment()"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h3"/></svg>Pay a quote · UPI & cards</button></div><section><img src="hero.jpg" alt=""><article><small>Building materials for Maharashtra</small><h1>Build your home.<br><em>Start here.</em></h1><p>Find cement, steel and electrical supplies from leading Indian brands in one place.</p><button class=orange onclick="products.scrollIntoView({behavior:'smooth'})">Explore materials &nbsp; →</button></article></section>
-<div class=services>
-<button onclick="service(0)"><svg viewBox="0 0 24 24"><path d="M2 20h20v-3H2zM4 17v-2a8 8 0 0 1 6-8M20 17v-2a8 8 0 0 0-6-8M10 12V5h4v7"/></svg><span>Civil engineer<i>Plans, estimates &amp; site visits</i></span><b>↗</b></button>
-<button onclick="service(1)"><svg viewBox="0 0 24 24"><path d="M5 11V7q0-3 3-3h8q3 0 3 3v4M7 15h10v-2a2.5 2.5 0 0 1 5 0v5H2v-5a2.5 2.5 0 0 1 5 0zM5 18v2m14-2v2"/></svg><span>Interior designer<i>Room layouts &amp; finishes</i></span><b>↗</b></button>
-<button onclick="service(2)"><svg viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 9h18M3 15h18M9 4v5m6 0v6m-6 0v5"/></svg><span>Skilled labour<i>Masons, electricians &amp; more</i></span><b>↗</b></button></div>
-<div class=row id=products><h2>Shop by brand</h2><nav></nav></div><div id=grid></div></main>
+<link rel=stylesheet href="home.css">
+<header><a href="#" class=logo><img src="nirmiti.svg" alt="">Nirmiti</a>
+<div class=links><a href="#free">Free services</a><a href="#shop">Materials</a><a href="#pros">Professionals</a><button onclick="project()">My project</button></div>
+<div class=controls><button onclick="locationForm()" class=location><!-- @license lucide-static v0.468.0 - ISC -->
+<svg
+  class="lucide lucide-map-pin"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+  <circle cx="12" cy="10" r="3" />
+</svg>
+<span id=place></span>⌄</button><select id=language aria-label="Home and planner language"><option value=en>English</option><option value=mr>मराठी</option><option value=hi>हिन्दी</option></select><button class=dark onclick="basket()"><!-- @license lucide-static v0.468.0 - ISC -->
+<svg
+  class="lucide lucide-shopping-bag"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+  <path d="M3 6h18" />
+  <path d="M16 10a4 4 0 0 1-8 0" />
+</svg>
+<span class=btext>Basket</span><b id=count>0</b></button></div></header>
+<main>
+<section><img src="home.jpg" alt="Modern two-storey home in Maharashtra"><article><small>Home building in Maharashtra</small><h1>Build your home<br><em>with confidence.</em></h1><p>Plan your budget, get free expert guidance and find materials and professionals for every stage.</p>
+<div class=buttons><button class=orange onclick="planner()">Plan my home for free <!-- @license lucide-static v0.468.0 - ISC -->
+<svg
+  class="lucide lucide-arrow-right"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg>
+</button><a class=outline href="#shop">Shop materials</a></div>
+<div class=checks><!-- @license lucide-static v0.468.0 - ISC -->
+<svg
+  class="lucide lucide-circle-check"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="12" cy="12" r="10" />
+  <path d="m9 12 2 2 4-4" />
+</svg>
+ Free estimates <!-- @license lucide-static v0.468.0 - ISC -->
+<svg
+  class="lucide lucide-circle-check"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="12" cy="12" r="10" />
+  <path d="m9 12 2 2 4-4" />
+</svg>
+ Free initial consultation</div></article></section>
+<div id=free class=block><h2>Free services</h2><div class=tiles>
+<button onclick="planner()"><span class=icon><!-- @license lucide-static v0.468.0 - ISC -->
+<svg
+  class="lucide lucide-calculator"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect width="16" height="20" x="4" y="2" rx="2" />
+  <line x1="8" x2="16" y1="6" y2="6" />
+  <line x1="16" x2="16" y1="14" y2="18" />
+  <path d="M16 10h.01" />
+  <path d="M12 10h.01" />
+  <path d="M8 10h.01" />
+  <path d="M12 14h.01" />
+  <path d="M8 14h.01" />
+  <path d="M12 18h.01" />
+  <path d="M8 18h.01" />
+</svg>
+</span><span><strong>Cost calculator</strong><i>Estimate your budget</i></span><b>FREE</b></button><button onclick="planner(null,true)"><span class=icon><!-- @license lucide-static v0.468.0 - ISC -->
+<svg
+  class="lucide lucide-clipboard-list"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
+  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+  <path d="M12 11h4" />
+  <path d="M12 16h4" />
+  <path d="M8 11h.01" />
+  <path d="M8 16h.01" />
+</svg>
+</span><span><strong>BOQ generator</strong><i>List material quantities</i></span><b>FREE</b></button><button onclick="layouts()"><span class=icon><!-- @license lucide-static v0.468.0 - ISC -->
+<svg
+  class="lucide lucide-house"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+  <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+</svg>
+</span><span><strong>House plans</strong><i>Explore 1–3 BHK layouts</i></span><b>FREE</b></button><button onclick="service(0)"><span class=icon><!-- @license lucide-static v0.468.0 - ISC -->
+<svg
+  class="lucide lucide-hard-hat"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5" />
+  <path d="M14 6a6 6 0 0 1 6 6v3" />
+  <path d="M4 15v-3a6 6 0 0 1 6-6" />
+  <rect x="2" y="15" width="20" height="4" rx="1" />
+</svg>
+</span><span><strong>Ask an engineer</strong><i>Request expert advice</i></span><b>FREE</b></button><button onclick="service(1)"><span class=icon><!-- @license lucide-static v0.468.0 - ISC -->
+<svg
+  class="lucide lucide-armchair"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3" />
+  <path d="M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z" />
+  <path d="M5 18v2" />
+  <path d="M19 18v2" />
+</svg>
+</span><span><strong>Interior design</strong><i>Discuss room layouts</i></span><b>FREE</b></button><button onclick="compare()"><span class=icon><!-- @license lucide-static v0.468.0 - ISC -->
+<svg
+  class="lucide lucide-scale"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
+  <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
+  <path d="M7 21h10" />
+  <path d="M12 3v18" />
+  <path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2" />
+</svg>
+</span><span><strong>Compare products</strong><i>See features side by side</i></span><b>FREE</b></button>
+</div></div>
+<div class="block steps"><h2>How Nirmiti works</h2><div class=three><div><b>01</b><h3>Plan your home</h3>Enter the built-up area and your budget.</div><div><b>02</b><h3>Review your estimate</h3>Discuss quantities and grades with an engineer.</div><div><b>03</b><h3>Request a quote</h3>Share a basket with your supplier and confirm delivery.</div></div></div>
+<div class=block><h2>Choose a finish package</h2><p>Compare illustrative budgets for the same structural design. Adjust the rates to suit local quotes.</p><div class=three id=packages></div></div>
+<div class=block id=shop><div class=row><h2>Shop materials</h2><button onclick="calc()"><!-- @license lucide-static v0.468.0 - ISC -->
+<svg
+  class="lucide lucide-calculator"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect width="16" height="20" x="4" y="2" rx="2" />
+  <line x1="8" x2="16" y1="6" y2="6" />
+  <line x1="16" x2="16" y1="14" y2="18" />
+  <path d="M16 10h.01" />
+  <path d="M12 10h.01" />
+  <path d="M8 10h.01" />
+  <path d="M12 14h.01" />
+  <path d="M8 14h.01" />
+  <path d="M12 18h.01" />
+  <path d="M8 18h.01" />
+</svg>
+ Concrete calculator</button></div>
+<div class=three id=categories><button onclick="filterShop(1)"><!-- @license lucide-static v0.468.0 - ISC -->
+<svg
+  class="lucide lucide-package"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" />
+  <path d="M12 22V12" />
+  <path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7" />
+  <path d="m7.5 4.27 9 5.15" />
+</svg>
+ Cement</button><button onclick="filterShop(2)"><!-- @license lucide-static v0.468.0 - ISC -->
+<svg
+  class="lucide lucide-layers"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" />
+  <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" />
+  <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" />
+</svg>
+ Steel</button><button onclick="filterShop(3)"><!-- @license lucide-static v0.468.0 - ISC -->
+<svg
+  class="lucide lucide-zap"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" />
+</svg>
+ Electrical</button></div>
+<div class=row id=products><h2>Shop by brand</h2><label><!-- @license lucide-static v0.468.0 - ISC -->
+<svg
+  class="lucide lucide-search"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="11" cy="11" r="8" />
+  <path d="m21 21-4.3-4.3" />
+</svg>
+<input id=q type=search placeholder="Search brands and products" aria-label="Search products"></label><nav></nav></div><div id=grid></div></div>
+<div class=block id=pros><h2>Find a professional</h2><p>Choose a service to prepare a WhatsApp enquiry. Photos illustrate roles. Confirm qualifications, fees and availability directly.</p><div class=three id=workers></div></div>
+<div class=block><h2>Construction knowledge centre</h2>
+<details><summary>What should I check on a cement bag?</summary>Check the cement type, grade where applicable, BIS marking, packing date and seal. Store bags off the floor in a dry space. Ask your engineer before substituting a different blend.</details>
+<details><summary>How do I compare steel quotations?</summary>Match the grade, diameter, bar length and total weight against the structural drawing. Compare delivered prices including taxes and unloading. Ask for the mill test certificate.</details>
+<details><summary>How much wire will I need?</summary>Have an electrician mark circuits and measure actual routes. Check conductor size, insulation class and coil length before comparing prices.</details></div>
+<div class=block><h2>Customer stories</h2><p>Have you planned a home with Nirmiti? Share your experience with your Nirmiti contact for review.</p><button class=outline onclick="feedback()">Share a story <!-- @license lucide-static v0.468.0 - ISC -->
+<svg
+  class="lucide lucide-message-circle"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+</svg>
+</button></div>
+<div class=block><h2>Frequently asked questions</h2>
+<details><summary>What is free?</summary>Use the planner, quantity estimates, layout samples and comparisons for free. Request a free initial consultation by WhatsApp. Confirm any charges for site visits, drawings or further work before booking.</details>
+<details><summary>How do I order and pay?</summary>Choose products and quantities in your basket. Send your list for a quote, check transport and taxes, then pay the confirmed supplier.<button class=dark onclick="payment()">Pay a quote</button></details>
+<details><summary>Where is my project saved?</summary>Your plan and records stay in this browser on this device. Download a copy before clearing browser data.</details></div>
+<div class="block support"><div><h2>Need help with your project?</h2><p>Choose your Nirmiti contact in WhatsApp to send an enquiry.</p></div><button class=outline onclick="whatsapp('Hello Nirmiti, I need help planning my project.')"><!-- @license lucide-static v0.468.0 - ISC -->
+<svg
+  class="lucide lucide-message-circle"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+</svg>
+ WhatsApp enquiry</button><button class=dark onclick="payment()">Pay a quote · UPI & cards</button></div>
+</main>
 <footer>Nirmiti · Maharashtra &nbsp; | &nbsp; Product photos come from the manufacturers linked in the catalogue. Packaging varies by size. Confirm specifications, prices and availability with your supplier.</footer>
 <dialog id=d></dialog>
-<script src="qr.js"></script><script src="app.js"></script></html>
+<script src="qr.js"></script><script src="app.js"></script><script src="home.js"></script></html>

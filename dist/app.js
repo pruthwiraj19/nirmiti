@@ -116,7 +116,7 @@ function browse(id,all=false){
  }
  show(b.name,`<p>${cats[b.type]} · ${ids.length} of ${b.ids.length} options</p><p class=advice>${b.type===3?"Have an electrician confirm ratings and wire sizes.":"Follow your engineer’s specified grade and dimensions."} Photos show product ranges. Check the selected size below.</p>
  ${ids.length<b.ids.length?'<button class=edit onclick="browse('+id+',true)">Show full range →</button>':''}
- ${Array.from(groups,([name,variants])=>`<div class=family>${guide(variants[0])}${variants.map(i=>`<div class="row variant"><span>${data[i][2]}</span><button class="${cart[i]?'dark':''}" onclick="pick(${i},this)">${cart[i]?'✓ In basket':'+ Add'}</button></div>`).join('')}</div>`).join('')}
+ ${Array.from(groups,([name,variants])=>`<div class=family>${guide(variants[0])}${variants.map(i=>`<div class="row variant"><button class=spec onclick="detail(${id},${i})">${data[i][2]} · Details ↗</button><button class="${cart[i]?'dark':''}" onclick="pick(${i},this)">${cart[i]?'✓ In basket':'+ Add'}</button></div>`).join('')}</div>`).join('')}
  <div class="row actions"><button onclick="d.close()">Keep browsing</button><button class=dark onclick="basket()">Basket (<span id=total>${count.textContent}</span>)</button></div>`)
  d.scrollTop=0
 }
@@ -129,7 +129,7 @@ function pick(i,button){
 }
 q.oninput=()=>{cat=0;render();if(q.value)window.scrollTo(0,products.offsetTop-document.querySelector("header").offsetHeight)}
 function add(i){if(cart[i])return basket();cart[i]=1;render()}
-function show(title,body){d.innerHTML=`<div class=row><h2>${title}</h2><button aria-label="Close" onclick="d.close()">✕</button></div>${body}`;if(!d.open)d.showModal()}
+function show(title,body){d.innerHTML=`<div class=row><h2>${title}</h2><button aria-label="Close" onclick="d.close()">✕</button></div>${body}`;if(!d.open)d.showModal();d.scrollTop=0}
 function basket(){
 let ids=Object.keys(cart)
 show('Your basket',ids.length?'<button class=edit id=siteEdit onclick="locationForm(basket)"></button>'+ids.map(i=>`<div class="row item"><div>${data[i][1].startsWith(data[i][0])?"":data[i][0]+" · "}${data[i][1]}<br><small style="margin-top:6px;letter-spacing:0">${data[i][2]}</small></div><input type=number aria-label="Quantity" min=1 max=99999 value="${cart[i]}" onchange="this.value=cart[${i}]=Math.min(99999,Math.max(1,Math.floor(+this.value)));render()"><button aria-label="Remove" onclick="delete cart[${i}];render();basket()">✕</button></div>`).join('')+'<p>Share your list with a supplier to request current prices and delivery charges.</p><button class=orange onclick="shareList()">Share via WhatsApp ↗</button><button onclick="downloadList()">Download list ↓</button><button class=dark onclick="payment()">Pay a quote</button>':'<p>Your basket is empty.</p><button class=orange onclick="d.close();products.scrollIntoView()">Browse materials →</button>');if(ids.length)document.getElementById('siteEdit').textContent=siteName()+' · Edit'}
@@ -160,9 +160,9 @@ function locationForm(next){
  byId('clearSite').onclick=()=>{localStorage.removeItem('town');localStorage.removeItem('pin');refreshPlace();d.close();if(next)next()}
 }
 const roles=['Civil engineer','Interior designer','Skilled labour']
-const tasks=[['Site visit','Building plan','Cost estimate','Construction supervision'],['Home consultation','Kitchen design','Room layout','Full home interior'],['Mason','Electrician','Plumber','Carpenter','Painter','General labourer']]
+const tasks=[['Free initial consultation','Site visit','Building plan','Cost estimate','Construction supervision'],['Free initial consultation','Home consultation','Kitchen design','Room layout','Full home interior'],['Mason','Electrician','Plumber','Carpenter','Painter','General labourer']]
 function service(i){
- show(roles[i],`<p>Prepare a request for rates and availability. Choose your contact in WhatsApp.</p>
+ show(roles[i],`<p>Request availability and confirm any fees for follow-up work. Choose your contact in WhatsApp.</p>
  <form id="job">Work required<select name="task" aria-label="Work required">${tasks[i].map(v=>'<option>'+v+'</option>').join('')}</select>
  ${i===2?'Workers needed<input aria-label="Workers needed" name="workers" required type="number" min="1" max="500" value="1">':''}
  ${locationFields()}Preferred date<input type="date" name="when" aria-label="Preferred date" required>
@@ -175,7 +175,7 @@ function service(i){
  f.onsubmit=e=>{
  e.preventDefault();saveSite(f)
  const v=Object.fromEntries(new FormData(f))
- const message=['Please confirm rates and availability for '+roles[i]+'.',v.task,v.workers?'Workers needed: '+v.workers:'',siteName(),'Preferred date: '+v.when,v.notes].filter(Boolean).join('\n')
+ const message=['Please confirm availability and any follow-up fees for '+roles[i]+'.',v.task,v.workers?'Workers needed: '+v.workers:'',siteName(),'Preferred date: '+v.when,v.notes].filter(Boolean).join('\n')
  window.open('https://wa.me/?text='+encodeURIComponent(message),'_blank','noopener')
  }
 }
