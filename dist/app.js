@@ -19,7 +19,7 @@ let type=img<3?1:img===3?2:3
 if(cat&&type!==cat||!q.value.toLowerCase().trim().split(/\s+/).every(s=>[brand,name,size,cats[type],type===2?'TMT rebar':''].join(' ').toLowerCase().includes(s)))return ''
 return `<div class=card><div class=pic><img src="p${img}.jpg" alt="${name}"></div><div class=info><strong>${brand}</strong><h3>${name}</h3><p>${size}</p><button onclick="add(${i})">${cart[i]?'✓ In basket':'＋ Add to basket'}</button></div></div>`
 }).join('')||'<p>No matches. Try another brand or material.</p>'}
-q.oninput=()=>{cat=0;render();if(q.value)window.scrollTo(0,products.offsetTop-95)}
+q.oninput=()=>{cat=0;render();if(q.value)window.scrollTo(0,products.offsetTop-document.querySelector("header").offsetHeight)}
 function add(i){if(cart[i])return basket();cart[i]=1;render()}
 function show(title,body){d.innerHTML=`<div class=row><h2>${title}</h2><button aria-label="Close" onclick="d.close()">✕</button></div>${body}`;if(!d.open)d.showModal()}
 function basket(){
