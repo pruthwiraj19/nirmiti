@@ -180,16 +180,78 @@ function service(i){
  }
 }
 function validLink(url){return /^https:\/\/(?:rzp\.io|rzp\.in)\/(?:i|l|rpl)\/[a-zA-Z0-9_-]+$/.test(url)}
+const methods=[
+ ['PhonePe','#5f259f','com.phonepe.app'],
+ ['Google Pay','#4285f4','com.google.android.apps.nbu.paisa.user'],
+ ['Paytm','#00a3da','net.one97.paytm'],
+ ['Other UPI apps','#df5518',''],
+ ['Cards & net banking','#27374c','']
+]
 function payment(){
- show('Pay a quote',`<p>Paste the Razorpay payment link from your supplier’s confirmed quote. Only use a link from a supplier you trust.</p>
- <form id="invoice">Razorpay payment link<input required type=url aria-label="Razorpay payment link" placeholder="https://rzp.io/i/…" name="link">
- <button class=dark>Continue to Razorpay ↗</button></form>
- <p>Verify the merchant name and amount on Razorpay before paying. Keep the receipt for your supplier. Nirmiti does not track payment status.</p>`)
+ show('Pay a quote',`<div id="payMethods" role="group" aria-label="Payment method">${methods.map(([title,color],i)=>`<button onclick="choosePay(${i})" aria-pressed="false"><i style="--ink:${color}"></i>${title}</button>`).join('')}</div>
+ <div id="payBody"></div><p class="advice">Verify the recipient and amount before paying. Enter your PIN only in your UPI app. Keep your receipt as Nirmiti cannot confirm payment status.</p>`)
+ choosePay(0)
+ d.scrollTop=0
+}
+function choosePay(index){
+ const body=byId('payBody')
+ const old=body.querySelector('form')
+ const saved=old?Object.fromEntries(new FormData(old)):{}
+ Array.from(byId('payMethods').children).forEach((el,i)=>el.setAttribute('aria-pressed',String(index===i)))
+ if(index===4){
+ body.innerHTML=`<p>Use a trusted supplier’s Razorpay link. Choose debit card, credit card, net banking or another method enabled by the supplier at checkout.</p>
+ <form id="invoice"><label>Razorpay payment link<input required type=url placeholder="https://rzp.io/i/…" name="link"></label>
+ <button class=dark>Continue to Razorpay ↗</button></form>`
  const f=byId('invoice'),field=f.elements.link
  field.oninput=()=>field.setCustomValidity('')
  f.onsubmit=e=>{
  e.preventDefault()
- if(!validLink(field.value.trim())){field.setCustomValidity('Use a short Razorpay payment link from rzp.io or rzp.in with /i/, /l/ or /rpl/.');field.reportValidity();return}
+ if(!validLink(field.value.trim())){field.setCustomValidity('Use a short Razorpay link from rzp.io or rzp.in with /i/, /l/ or /rpl/.');field.reportValidity();return}
  window.open(field.value.trim(),'_blank','noopener,noreferrer')
  }
+ return
+ }
+ const app=index===3?'your UPI app':methods[index][0]
+ body.innerHTML=`<p>Pay the supplier directly with ${app}. Enter the details from your confirmed quote. These details stay on this device until you open a payment app.</p>
+ <form id="upiForm" autocomplete="off">
+ <label>Supplier name<input name="payee" required maxlength="60" placeholder="Name on the quote"></label>
+ <label>Supplier UPI ID<input name="vpa" required maxlength="100" placeholder="supplier@bank" autocapitalize="none" spellcheck="false"></label>
+ <label>Quoted amount (₹)<input name="amount" required inputmode="decimal" placeholder="0.00" maxlength="12"></label>
+ <button class="dark">Review &amp; show QR →</button></form><div id="upiReview" hidden></div>`
+ const f=byId('upiForm'),review=byId('upiReview')
+ for(const key of ['payee','vpa','amount']){
+ const field=f.elements[key]
+ field.value=saved[key]||''
+ field.oninput=()=>field.setCustomValidity('')
+ }
+ f.onsubmit=e=>{
+ e.preventDefault()
+ const values=Object.fromEntries(new FormData(f))
+ const result=upiDetails(values)
+ if(result.error){const field=f.elements[result.key];field.setCustomValidity(result.error);field.reportValidity();return}
+ const qr=qrcode(0,'M')
+ qr.addData(result.uri);qr.make()
+ review.innerHTML=`<strong></strong><p id="recipient"></p><p>Check this UPI ID with the supplier. The name you entered is unverified.</p>
+ <a class="launch">Open ${app} ↗</a><p>Or scan with ${app} on another device.</p>${qr.createSvgTag(4,16)}
+ <p>If the app does not open, scan the QR code or use the supplier’s payment link. Your bank may restrict direct UPI payments.</p>
+ <button type="button">Edit details</button>`
+ review.querySelector('strong').textContent=Number(values.amount).toLocaleString('en-IN',{style:'currency',currency:'INR'})
+ byId('recipient').textContent=values.payee.trim()+' · '+values.vpa.trim()
+ review.querySelector('a').href=appLink(result.uri,index,navigator.userAgent)
+ review.querySelector('button').onclick=()=>{review.hidden=true;review.innerHTML='';f.hidden=false;f.elements.payee.focus()}
+ f.hidden=true;review.hidden=false;d.scrollTop=0
+ }
+}
+function upiDetails({payee,vpa,amount}){
+ payee=payee.trim();vpa=vpa.trim();amount=amount.trim()
+ if(!/^[\p{L}\p{M}\p{N} .&'()-]{2,60}$/u.test(payee)||!/[\p{L}]/u.test(payee))return {key:'payee',error:'Enter the supplier name from the quote.'}
+ if(!/^[a-z0-9][a-z0-9._-]{1,79}@[a-z][a-z0-9.-]{1,39}$/i.test(vpa))return {key:'vpa',error:'Enter a UPI ID such as supplier@bank.'}
+ if(!/^\d{1,9}(\.\d{1,2})?$/.test(amount)||Number(amount)<=0)return {key:'amount',error:'Enter a positive amount with up to two decimal places.'}
+ return {uri:'upi://pay?pa='+encodeURIComponent(vpa)+'&pn='+encodeURIComponent(payee)+'&am='+Number(amount).toFixed(2)+'&cu=INR'}
+}
+function appLink(uri,index,agent){
+ const pkg=methods[index][2]
+ if(pkg&&/Android/i.test(agent))return uri.replace('upi://','intent://')+'#Intent;scheme=upi;package='+pkg+';end'
+ if(/iPhone|iPad/i.test(agent))return uri.replace('upi://',['phonepe://','gpay://upi/','paytmmp://','upi://'][index])
+ return uri
 }
