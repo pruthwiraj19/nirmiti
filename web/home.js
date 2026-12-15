@@ -1,7 +1,7 @@
 const money=n=>'₹'+Math.round(n).toLocaleString('en-IN')
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
-const state=JSON.parse(localStorage.nirmitiProject||'{"entries":[]}')
-const persist=()=>localStorage.nirmitiProject=JSON.stringify(state)
+const state=JSON.parse(accountStore.nirmitiProject||'{"entries":[]}')
+const persist=()=>accountStore.nirmitiProject=JSON.stringify(state)
 const packs=[['Economy',1550,'Ceramic floor tiles, basic sanitary fittings and a simple painted finish.'],['Standard',1900,'Vitrified floor tiles, modular switches and washable interior paint.'],['Premium',2450,'Large-format tiles, upgraded fixtures and custom interior finishes.']]
 const notes=['Confirm the engineer’s grade, bar diameter and quantity schedule before buying.','These are planning estimates. Local rates, soil conditions, openings and structural design can change quantities.']
 const units=['Cement · 50 kg bags','Reinforcement · kg','Bricks · pieces','Sand · ft³','Aggregate · ft³']
@@ -14,7 +14,7 @@ const formValues=f=>Object.fromEntries(new FormData(f))
 const whatsapp=text=>window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener,noreferrer')
 const wide=(title,html)=>show(title,'<div class=wide>'+html+'</div>')
 const lang=byId('language')
-lang.value=localStorage.homeLang||'en'
+lang.value=accountStore.homeLang||'en'
 function tr(en,mr,hi){return lang.value==='mr'?mr:lang.value==='hi'?hi:en}
 byId('packages').innerHTML=packs.map(([name,rate,desc],i)=>`<div><h3>${name}</h3><strong>${money(rate)} / sq ft</strong><p>${desc}</p><button class=dark onclick="planner(${i})">Plan with ${name} →</button></div>`).join('')
 byId('workers').innerHTML=roles.map((name,i)=>`<div><img loading=lazy src="pro${i}.jpg" alt=""><h3>${name}</h3><p>${tasks[i].slice(i===2?0:1).join(' · ')}</p><button class=dark onclick="service(${i})">${i===2?'Request labour':'Request free consultation'} →</button></div>`).join('')
@@ -29,7 +29,7 @@ function planner(chosen=null,boq=false,area=null){
  ${selectField(tr('Finish package','फिनिशिंग पॅकेज','फिनिशिंग पैकेज'),'tier',packs.map(x=>x[0]),tier)}
  ${field(tr('Rate per sq ft (₹)','प्रति चौ. फूट दर (₹)','प्रति वर्ग फुट दर (₹)'),'rate',chosen===null&&p.rate?p.rate:packs[tier][1],'type=number min=1 max=100000 required')}
  ${field(tr('Budget (₹, optional)','बजेट (₹, ऐच्छिक)','बजट (₹, वैकल्पिक)'),'budget',p.budget,'type=number min=1 max=99999999999')}
- ${field(tr('Village or city','गाव किंवा शहर','गाँव या शहर'),'city',p.city||localStorage.town,'maxlength=70')}
+ ${field(tr('Village or city','गाव किंवा शहर','गाँव या शहर'),'city',accountStore.town||p.city,'maxlength=70')}
  </div>
  <p class=advice>${tr('Sample rates include materials and labour. Land, permissions, professional fees and taxes are excluded. Use your local quote.','नमुना दरात साहित्य व मजुरी समाविष्ट आहे. जमीन, परवाने, तज्ज्ञ शुल्क व कर वेगळे आहेत. स्थानिक दर वापरा.','उदाहरण दर में सामग्री और मज़दूरी शामिल हैं। ज़मीन, अनुमति, पेशेवर शुल्क और कर अलग हैं। स्थानीय दर भरें।')}</p>
  <details ${boq?'open':''}><summary>Material assumptions per sq ft</summary><p>Edit these rough allowances with your engineer. Quantities are included in the cost estimate.</p><div class=duo>${units.map((u,i)=>field(u,'factor'+i,p['factor'+i]??factors[i],'type=number step=0.001 min=0 max=500 required')).join('')}</div></details>
@@ -84,7 +84,7 @@ const logs=['Expense','Order','Invoice','Labour attendance','Consultation','Mate
 function project(){
  const p=state.plan,spent=state.entries.filter(x=>x.kind==='0').reduce((s,x)=>s+Number(x.cost),0)
  const limit=p&&(Number(p.budget)||estimate(p).total)
- wide('My project',`<p>Saved in this browser only. Log expenses once. Other records do not change the balance.</p>
+ wide('My project',`<p>${demoMode?'Demo changes stay in this tab.':'Your project syncs to your account.'} Log expenses once. Other records do not change the balance.</p>
  <div class=result>${p?`<strong>${money(limit-spent)} remaining</strong><p>${esc(p.city)} · ${p.budget?'Budget':'Estimate'} ${money(limit)} · Spent ${money(spent)}</p><button onclick="draft={...state.plan};report()">Open saved estimate →</button>`:`<p>Expenses so far · ${money(spent)}</p><button class=dark onclick="planner()">Create a plan</button>`}
  <label>Construction progress · <b id=percent>${state.progress||0}%</b><input type=range min=0 max=100 value="${state.progress||0}" oninput="state.progress=+this.value;byId('percent').textContent=this.value+'%';persist()"></label></div>
  <div class=row><button onclick="layouts(state.layout??1)">${state.layout==null?'Explore layouts':'Saved '+(state.layout+1)+' BHK plan'}</button><button onclick="basket()">Open basket</button></div>
@@ -124,7 +124,7 @@ function translateHome(){
  })
  document.querySelector('article').lang=lang.value
 }
-lang.onchange=()=>{localStorage.homeLang=lang.value;location.reload()}
+lang.onchange=()=>{accountStore.homeLang=lang.value;location.reload()}
 translateHome()
 function detail(id,i){
  const [brand,name,size]=data[i],b=brands[id]
@@ -139,5 +139,7 @@ function detail(id,i){
  f.oninput=()=>{byId('costLine').textContent=price.value&&f.checkValidity()?'Estimated subtotal '+(qty.value*price.value).toLocaleString('en-IN',{style:'currency',currency:'INR'}):'Enter a quoted unit price to calculate your subtotal.'}
  f.oninput()
  f.onsubmit=e=>{e.preventDefault();cart[i]=+qty.value;render();basket()}
- byId('quoteItem').onclick=()=>{if(f.reportValidity())whatsapp('Please quote your delivered price and availability for '+qty.value+' × '+brand+' '+name+' · '+size+(localStorage.town?' at '+siteName():''))}
+ byId('quoteItem').onclick=()=>{if(f.reportValidity())whatsapp('Please quote your delivered price and availability for '+qty.value+' × '+brand+' '+name+' · '+size+(accountStore.town?' at '+siteName():''))}
 }
+
+if(demoMode&&location.hash==='#plan'){planner();history.replaceState(null,'','/home.html')}

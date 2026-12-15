@@ -29,7 +29,7 @@ dialog:has(.family){width:min(94%,760px);max-height:88dvh}
 @media(max-width:430px){.tools button:last-child{font-size:12px}.tools button:last-child svg{display:none}#place{max-width:32vw}}
 </style>
 <link rel=stylesheet href="home.css">
-<header><a href="#" class=logo><img src="nirmiti.svg" alt="">Nirmiti</a>
+<link rel=stylesheet href="search.css"><div id=sessionBar></div><header><a href="#" class=logo><img src="nirmiti.svg" alt="">Nirmiti</a>
 <div class=links><a href="#free">Free services</a><a href="#shop">Materials</a><a href="#pros">Professionals</a><button onclick="project()">My project</button></div>
 <div class=controls><button onclick="locationForm()" class=location><!-- @license lucide-static v0.468.0 - ISC -->
 <svg
@@ -354,7 +354,7 @@ dialog:has(.family){width:min(94%,760px);max-height:88dvh}
 <div class=block><h2>Frequently asked questions</h2>
 <details><summary>What is free?</summary>Use the planner, quantity estimates, layout samples and comparisons for free. Request a free initial consultation by WhatsApp. Confirm any charges for site visits, drawings or further work before booking.</details>
 <details><summary>How do I order and pay?</summary>Choose products and quantities in your basket. Send your list for a quote, check transport and taxes, then pay the confirmed supplier.<button class=dark onclick="payment()">Pay a quote</button></details>
-<details><summary>Where is my project saved?</summary>Your plan and records stay in this browser on this device. Download a copy before clearing browser data.</details></div>
+<details><summary>Where is my project saved?</summary>Signed-in projects sync to your account. Demo data stays in this tab.</details></div>
 <div class="block support"><div><h2>Need help with your project?</h2><p>Choose your Nirmiti contact in WhatsApp to send an enquiry.</p></div><button class=outline onclick="whatsapp('Hello Nirmiti, I need help planning my project.')"><!-- @license lucide-static v0.468.0 - ISC -->
 <svg
   class="lucide lucide-message-circle"
@@ -374,4 +374,4 @@ dialog:has(.family){width:min(94%,760px);max-height:88dvh}
 </main>
 <footer>Nirmiti · Maharashtra &nbsp; | &nbsp; Product photos come from the manufacturers linked in the catalogue. Packaging varies by size. Confirm specifications, prices and availability with your supplier.</footer>
 <dialog id=d></dialog>
-<script src="qr.js"></script><script src="app.js"></script><script src="home.js"></script></html>
+<script src="places.js"></script><script src="session.js"></script><script src="qr.js"></script><script src="app.js"></script><script src="home.js"></script></html>

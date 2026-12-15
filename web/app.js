@@ -92,10 +92,10 @@ function matches(b){
  return terms.every(word=>label.includes(word))
  })
 }
-let cart=JSON.parse(localStorage.nirmiti||'{}'),cat=0
+let cart=JSON.parse(accountStore.nirmiti||'{}'),cat=0
 const cats=['All','Cement','Steel','Electrical'],icons=['M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z','M6 3h12l-1 3q5 7 2 15H5Q2 13 7 6zM7 6h10M5 11h14M5 16h14','M3 4h18v4h-7v8h7v4H3v-4h7V8H3z','M14 2 4 14h7l-1 8 10-13h-7z']
 function render(){
-localStorage.nirmiti=JSON.stringify(cart)
+accountStore.nirmiti=JSON.stringify(cart)
 count.textContent=Object.keys(cart).length
 document.querySelector('nav').innerHTML=cats.map((c,i)=>`<button class="${cat===i?'active':''}" onclick="cat=${i};q.value='';render()"><svg viewBox="0 0 24 24"><path d="${icons[i]}"/></svg>${c}</button>`).join('')
 grid.innerHTML=brands.map(b=>{
@@ -133,31 +133,32 @@ function show(title,body){d.innerHTML=`<div class=row><h2>${title}</h2><button a
 function basket(){
 let ids=Object.keys(cart)
 show('Your basket',ids.length?'<button class=edit id=siteEdit onclick="locationForm(basket)"></button>'+ids.map(i=>`<div class="row item"><div>${data[i][1].startsWith(data[i][0])?"":data[i][0]+" · "}${data[i][1]}<br><small style="margin-top:6px;letter-spacing:0">${data[i][2]}</small></div><input type=number aria-label="Quantity" min=1 max=99999 value="${cart[i]}" onchange="this.value=cart[${i}]=Math.min(99999,Math.max(1,Math.floor(+this.value)));render()"><button aria-label="Remove" onclick="delete cart[${i}];render();basket()">✕</button></div>`).join('')+'<p>Share your list with a supplier to request current prices and delivery charges.</p><button class=orange onclick="shareList()">Share via WhatsApp ↗</button><button onclick="downloadList()">Download list ↓</button><button class=dark onclick="payment()">Pay a quote</button>':'<p>Your basket is empty.</p><button class=orange onclick="d.close();products.scrollIntoView()">Browse materials →</button>');if(ids.length)document.getElementById('siteEdit').textContent=siteName()+' · Edit'}
-function list(){return 'Please quote these materials including delivery.\n'+(localStorage.town?'Site: '+siteName()+'\n':'')+Object.keys(cart).map(i=>cart[i]+' × '+data[i].slice(0,3).join(' · ')).join('\n')}
-function shareList(){if(!localStorage.town)return locationForm(basket);window.open('https://wa.me/?text='+encodeURIComponent(list()),'_blank','noopener')}
+function list(){return 'Please quote these materials including delivery.\n'+(accountStore.town?'Site: '+siteName()+'\n':'')+Object.keys(cart).map(i=>cart[i]+' × '+data[i].slice(0,3).join(' · ')).join('\n')}
+function shareList(){if(!accountStore.town)return locationForm(basket);window.open('https://wa.me/?text='+encodeURIComponent(list()),'_blank','noopener')}
 function downloadList(){let a=document.createElement('a');a.href='data:text/plain;charset=utf-8,'+encodeURIComponent(list());a.download='Nirmiti-quote.txt';a.click()}
 function calc(){show('Concrete volume','<p>Estimate concrete for a rectangular slab using dimensions from your engineer.</p><form onsubmit="event.preventDefault();result.textContent=(lengthM.value*widthM.value*depthMM.value/1000).toFixed(3)+\' m³ of concrete before wastage\'">'+['Length (m)','Width (m)','Thickness (mm)'].map((s,i)=>s+'<input required type=number min=0.001 step=any aria-label="'+s+'" id="'+['lengthM','widthM','depthMM'][i]+'">').join('')+'<button class=dark>Calculate volume</button><br><output id=result></output></form>')}
 render()
 const byId=id=>document.getElementById(id)
-function siteName(){return localStorage.town?localStorage.town+' · '+localStorage.pin:'Set site location'}
+function siteName(){return accountStore.town?accountStore.town+' · '+accountStore.pin:'Set site location'}
 function refreshPlace(){byId('place').textContent=siteName()}
 refreshPlace()
 function locationFields(){return '<div>Village, town or city<input name="town" aria-label="Village, town or city" maxlength="65" placeholder="e.g. Nashik" required pattern=".*\\S.*">Site PIN code<input aria-label="Site PIN code" name="pin" inputmode="numeric" pattern="[1-9][0-9]{5}" maxlength="6" placeholder="6 digits" required></div>'}
 function fillSite(f){
- f.elements.town.value=localStorage.town||''
- f.elements.pin.value=localStorage.pin||''
+ f.elements.town.value=accountStore.town||''
+ f.elements.pin.value=accountStore.pin||''
 }
 function saveSite(f){
- localStorage.town=f.elements.town.value.trim()
- localStorage.pin=f.elements.pin.value
+ accountStore.town=f.elements.town.value.trim()
+ accountStore.pin=f.elements.pin.value
  refreshPlace()
 }
 function locationForm(next){
- show('Site location','<p>Saved on this device and included in quote requests. Suppliers confirm service availability.</p><form id="siteForm">'+locationFields()+'<button class=dark>Save location</button></form><button id="clearSite">Clear location</button>')
- const f=byId('siteForm')
- fillSite(f)
- f.onsubmit=e=>{e.preventDefault();saveSite(f);d.close();if(next)next()}
- byId('clearSite').onclick=()=>{localStorage.removeItem('town');localStorage.removeItem('pin');refreshPlace();d.close();if(next)next()}
+ show('Where do you want to build?',searchForm)
+ setupSearch((town,pin)=>{
+ accountStore.town=town;accountStore.pin=pin;refreshPlace()
+ if(typeof draft!=='undefined'&&draft)draft.city=town
+ d.close();if(next)next()
+ })
 }
 const roles=['Civil engineer','Interior designer','Skilled labour']
 const tasks=[['Free initial consultation','Site visit','Building plan','Cost estimate','Construction supervision'],['Free initial consultation','Home consultation','Kitchen design','Room layout','Full home interior'],['Mason','Electrician','Plumber','Carpenter','Painter','General labourer']]

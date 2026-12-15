@@ -13,3 +13,4 @@ article:is(:lang(mr),:lang(hi)) h1,article:is(:lang(mr),:lang(hi)) em{letter-spa
 .variant button.spec{border:none;color:#285496;text-align:left;flex:1;justify-content:start;padding-left:2px;flex-shrink:1}
 .wide>.learn .shot{width:180px}.wide>.learn img{height:165px}
 @media(max-width:600px){.wide>.learn .shot{width:145px}.variant{gap:3px}.variant button{font-size:13px}}
+#sessionBar{background:#eef5ff;display:flex;justify-content:flex-end;gap:16px;padding:2px 4%;align-items:center;font-size:13px}#sessionBar button{padding:8px 0;font-size:13px;color:#264e8b}#sessionBar span{margin-right:auto}
