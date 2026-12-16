@@ -1,5 +1,5 @@
 const demoMode=sessionStorage.mode==='demo'
-if(!demoMode&&!sessionStorage.token)location.replace('/')
+if(!demoMode&&!sessionStorage.token)location.replace('./')
 const profile=JSON.parse(sessionStorage.workspace||'{}')
 let saving=false,changed=false
 function storeProfile(){
@@ -28,7 +28,7 @@ async function syncProfile(){
 function exitProject(){
  if(!demoMode&&(saving||changed)&&!confirm(localized('Some changes have not been saved. Leave anyway?')))return
  if(!demoMode)fetch('/api/logout',{method:'POST',headers:{Authorization:'Bearer '+sessionStorage.token,'Content-Type':'application/json'},body:'{}',keepalive:true})
- sessionStorage.clear();location.replace('/')
+ sessionStorage.clear();location.replace('./')
 }
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
-document.getElementById('sessionBar').innerHTML=demoMode?'<span>Demo · Changes stay in this tab</span><button onclick="exitProject()">Exit demo & sign in →</button>':'<button onclick="mobileSettings()">Settings</button><button id=saveState onclick="syncProfile()">My account</button><button onclick="exitProject()">Sign out</button>'
+document.getElementById('sessionBar').innerHTML=demoMode?'<span>Demo · Changes stay in this tab</span><button onclick="exitProject()">Exit demo →</button>':'<button onclick="mobileSettings()">Settings</button><button id=saveState onclick="syncProfile()">My account</button><button onclick="exitProject()">Sign out</button>'

@@ -131,7 +131,7 @@ function login(register=false){
  get('secret').textContent=data.code
  get('tour').hidden=true
  get('copyCode').onclick=async()=>{try{await navigator.clipboard.writeText(data.code);get('copyCode').textContent='Copied'}catch{const range=document.createRange();range.selectNodeContents(get('secret'));window.getSelection().removeAllRanges();window.getSelection().addRange(range)}}
- get('goHome').onclick=()=>location.replace('/home.html')
+ get('goHome').onclick=()=>location.replace('./home.html')
  }
 }
 function startDemo(dest){
@@ -147,13 +147,18 @@ function pickLocation(dest,profile){
  function choose(town,pin){
  profile.town=town;profile.pin=pin
  sessionStorage.workspace=JSON.stringify(profile)
- location.replace('/home.html#'+dest)
+ location.replace('./home.html#'+dest)
  }
  if(get('prior')){get('prior').textContent='Continue in '+profile.town+' · '+profile.pin;get('prior').onclick=()=>choose(profile.town,profile.pin)}
  if(get('sample'))get('sample').onclick=()=>choose('Nashik','422001')
  setupSearch(choose);window.scrollTo(0,0)
 }
 function route(){
+ if(location.hostname.endsWith('.github.io')){
+ get('welcome').hidden=true;get('demo').hidden=false;get('tour').hidden=true
+ get('demo').querySelector('a[href="#login"]').hidden=true
+ window.scrollTo(0,0);return
+ }
  const demo=location.hash==='#demo'
  get('demo').hidden=!demo;get('welcome').hidden=demo
  get('tour').textContent=demo?'Sign in':'▷  Explore demo'

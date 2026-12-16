@@ -116,4 +116,4 @@ function detail(id,i){
  byId('quoteItem').onclick=()=>{if(f.reportValidity())whatsapp(localized('Please quote your delivered price and availability for')+' '+qty.value+' × '+brand+' '+name+' · '+size+(accountStore.town?' at '+siteName():''))}
 }
 
-if(demoMode&&location.hash==='#plan'){planner();history.replaceState(null,'','/home.html')}
+if(demoMode&&location.hash==='#plan'){planner();history.replaceState(null,'','./home.html')}
