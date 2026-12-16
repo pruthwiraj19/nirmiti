@@ -3,3 +3,8 @@ main:not([hidden]){display:grid;grid-template-columns:54% 46%;border:1px solid #
 @media(max-width:800px){main:not([hidden]),.steps{grid-template-columns:1fr}.photo{min-height:195px;padding:24px}.photo p{display:none}.photo h1{margin:10px 0 0}.top{height:76px}.mark{font-size:25px;gap:6px}.mark img{width:34px}#tour{font-size:14px;padding:10px}.access{width:89%;padding:26px 0}.intro{margin-top:24px}main:has(#searchSite) .photo{display:none}}
 .access:has(.registration){padding:23px 0}.registration label{margin:11px 0}.registration input{margin-top:4px;padding:11px 13px}.registration #results:empty{display:none}.registration #results{max-height:136px}.registration .error:empty{display:none}.registration .primary{margin-top:8px}.registration+.text{margin:3px auto}#secret{display:block;font-size:clamp(16px,2vw,23px);padding:18px 6px;color:#183965;background:#edf4ff;text-align:center;user-select:all;border-radius:10px;overflow-wrap:anywhere}
 .registration .smsNotice{padding:12px;background:#eff5ff;color:#213e69;border-radius:9px;font-weight:600}
+
+.registration .requiredMark{color:#b52f17;margin-inline-start:4px;font-weight:700}
+.registration input[aria-invalid=true]{border-color:#b52f17;background:#fffaf8}
+.registration .fieldHint{display:block;font-size:13px;font-weight:500;color:#a52814;line-height:1.5;margin-top:4px}
+.registration .fieldHint:empty{display:none}

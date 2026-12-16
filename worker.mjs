@@ -47,6 +47,7 @@ async function api(req,env,path){
  if(raw.length>250000)return fail('Project size limit reached.')
  let body
  try{body=JSON.parse(raw)}catch{return fail('Invalid request')}
+ if(!body||typeof body!=='object'||Array.isArray(body))return fail('Invalid request')
  await db.prepare('CREATE TABLE IF NOT EXISTS members (name TEXT PRIMARY KEY,salt TEXT,digest TEXT,session TEXT,expiry INTEGER,project TEXT,rev INTEGER,attempts INTEGER,reset_at INTEGER)').run()
  const now=Date.now()
  if(path==='register'||path==='login'){
@@ -57,7 +58,11 @@ async function api(req,env,path){
  if(register){
  const fullName=text(body.fullName),town=text(body.town),pin=text(body.pin)
  const phone=text(body.phone).replace(/[ ()-]/g,'').replace(/^(?:\+91|91|0)(?=\d{10}$)/,'')
- if(!/\p{L}/u.test(fullName)||fullName.length>90||!/[\p{L}\p{N}]/u.test(town)||town.length>80||!/^([1-9]\d{5})$/.test(pin)||!/^([6-9]\d{9})$/.test(phone)||name.length>254||!/^\S+@[^\s@]+\.[^\s@]+$/.test(name)||name.split('@').length!==2)return fail('Check your name, location, PIN code, mobile number and email.')
+ if(!/\p{L}/u.test(fullName)||fullName.length>90)return fail('Enter your full name.')
+ if(!/[\p{L}\p{N}]/u.test(town)||town.length>80)return fail('Enter your village, town or city.')
+ if(!/^[1-9]\d{5}$/.test(pin))return fail('Enter a six-digit PIN code.')
+ if(!/^[6-9]\d{9}$/.test(phone))return fail('Enter a valid 10-digit Indian mobile number.')
+ if(name.length>254||!/^[-a-z0-9.!#$%&'*+/=?^_`{|}~]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i.test(name))return fail('Enter a valid email address.')
  if(!enabled)return unavailable()
  if(await db.prepare('SELECT name FROM members WHERE name=?').bind(name).first())return fail('This email is already registered. Please sign in.',409)
  const gate=await verifySms(req,env,phone,body.otp,now)
