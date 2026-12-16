@@ -14,3 +14,11 @@ article:is(:lang(mr),:lang(hi)) h1,article:is(:lang(mr),:lang(hi)) em{letter-spa
 .wide>.learn .shot{width:180px}.wide>.learn img{height:165px}
 @media(max-width:600px){.wide>.learn .shot{width:145px}.variant{gap:3px}.variant button{font-size:13px}}
 #sessionBar{background:#eef5ff;display:flex;justify-content:flex-end;gap:16px;padding:2px 4%;align-items:center;font-size:13px}#sessionBar button{padding:8px 0;font-size:13px;color:#264e8b}#sessionBar span{margin-right:auto}
+
+#payBody .openUpi{display:block;width:100%;background:#193763;border:0;border-bottom:4px solid var(--upi-accent);color:white;padding:15px 12px;border-radius:10px;font-size:16px;font-weight:700}
+#payBody [hidden]{display:none}
+#payBody .upiTip{padding:12px;color:#384f70;background:#eff5fd;border-radius:10px}
+#payBody .anyUpi,#payBody .showQr{display:block;color:#264e8b;width:100%;padding:13px;margin:4px 0;text-align:center;font-weight:600}
+#payBody .openUpi:hover{background:#264a80}
+#payBody #recipient{color:#162f55;font-weight:600;direction:ltr}
+#payBody #upiReview button{margin:auto}

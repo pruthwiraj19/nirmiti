@@ -18,7 +18,6 @@ function local(s){
  else if(key.endsWith(' · Edit'))value=key.slice(0,-4)+get('Edit')
  else if(/^All .+ products$/.test(key))value=get('See all products')
  else if(key.startsWith('Continue in '))value=get('Continue in')+key.slice(11)
- else if(key.startsWith('Open ')&&/(PhonePe|Paytm|Google Pay|UPI app)/.test(key))value=get('Open')+' '+get(key.slice(5))
  else if(key.startsWith('Or scan with '))value=get('Or scan with')+' '+get(key.slice(13,-' on another device.'.length))+' '+get('on another device.')
  else if(key.startsWith('Estimated subtotal '))value=get('Estimated subtotal')+key.slice(18)
  else if(key.startsWith('Saved ')&&key.endsWith('BHK plan'))value=get('Saved')+' '+key.split(' ')[1]+' '+get('BHK plan')

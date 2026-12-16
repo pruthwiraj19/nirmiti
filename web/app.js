@@ -213,13 +213,21 @@ function choosePay(index){
  return
  }
  const app=index===3?'your UPI app':methods[index][0]
+ const device=upiDevice(navigator)
+ const mobile=device!=='desktop'
+ const openLabel=['Open PhonePe','Open Google Pay','Open Paytm','Open a UPI app'][index]
  body.innerHTML=`<p>Pay the supplier directly with ${app}. Enter the details from your confirmed quote. These details stay on this device until you open a payment app.</p>
  <form id="upiForm" autocomplete="off">
  <label>Supplier name<input name="payee" required maxlength="60" placeholder="Name on the quote"></label>
  <label>Supplier UPI ID<input name="vpa" required maxlength="100" placeholder="supplier@bank" autocapitalize="none" spellcheck="false"></label>
  <label>Quoted amount (₹)<input name="amount" required inputmode="decimal" placeholder="0.00" maxlength="12"></label>
- <button class="dark">Review &amp; show QR →</button></form><div id="upiReview" hidden></div>`
+ ${mobile?`<p class="upiTip">Check the details above. Approve the payment only inside your UPI app.</p>
+ <button type="submit" class="dark openUpi" value="app">${openLabel} ↗</button>
+ <button type="submit" class="showQr" value="qr">Show QR code</button>`:
+ '<button type="submit" class="dark" value="qr">Review &amp; show QR →</button>'}
+ </form><div id="upiReview" hidden></div>`
  const f=byId('upiForm'),review=byId('upiReview')
+ body.style.setProperty('--upi-accent',methods[index][1])
  for(const key of ['payee','vpa','amount']){
  const field=f.elements[key]
  field.value=saved[key]||''
@@ -230,29 +238,55 @@ function choosePay(index){
  const values=Object.fromEntries(new FormData(f))
  const result=upiDetails(values)
  if(result.error){const field=f.elements[result.key];field.setCustomValidity(localized(result.error));field.reportValidity();return}
- const qr=qrcode(0,'M')
- qr.addData(result.uri);qr.make()
+ const launch=mobile&&e.submitter?.value==='app'
+ const destination=appLink(result.uri,index,device,location.origin+location.pathname+'#upi-return')
  review.innerHTML=`<strong></strong><p id="recipient"></p><p>Check this UPI ID with the supplier. The name you entered is unverified.</p>
- <a class="launch">Open ${app} ↗</a><p>Or scan with ${app} on another device.</p>${qr.createSvgTag(4,16)}
+ <p class="upiTip" role=status ${launch?'':'hidden'}>Check your payment history before trying again.</p>
+ <a class="launch openUpi">${openLabel} ↗</a>
+ ${index!==3&&mobile?'<a class="anyUpi">Other UPI apps</a>':''}
+ <p>Or scan with ${app} on another device.</p><div class="qrImage"></div>
  <p>If the app does not open, scan the QR code or use the supplier’s payment link. Your bank may restrict direct UPI payments.</p>
  <button type="button">Edit details</button>`
- review.querySelector('strong').textContent=Number(values.amount).toLocaleString('en-IN',{style:'currency',currency:'INR'})
+ review.querySelector('strong').textContent=result.amount.toLocaleString('en-IN',{style:'currency',currency:'INR'})
  byId('recipient').textContent=values.payee.trim()+' · '+values.vpa.trim()
- review.querySelector('a').href=appLink(result.uri,index,navigator.userAgent)
+ const link=review.querySelector('.launch')
+ link.href=destination
+ // Desktop users can scan the QR without invoking an unsupported URL scheme.
+ link.hidden=!mobile
+ const any=review.querySelector('.anyUpi')
+ if(any)any.href=result.uri
+ for(const a of review.querySelectorAll('a'))a.onclick=()=>{review.querySelector('.upiTip').hidden=false}
  review.querySelector('button').onclick=()=>{review.hidden=true;review.innerHTML='';f.hidden=false;f.elements.payee.focus()}
  f.hidden=true;review.hidden=false;d.scrollTop=0
+ // Hand off during the original tap. Never initiate a second attempt automatically.
+ if(launch)link.click()
+ const qr=qrcode(0,'M')
+ qr.addData(result.uri);qr.make()
+ review.querySelector('.qrImage').innerHTML=qr.createSvgTag(4,16)
  }
 }
 function upiDetails({payee,vpa,amount}){
- payee=payee.trim();vpa=vpa.trim();amount=amount.trim()
+ payee=payee.trim();vpa=vpa.trim();amount=amount.trim().replace(/[०-९০-৯૦-૯௦-௯౦-౯]/g,c=>String((c.charCodeAt(0)-6)%16))
  if(!/^[\p{L}\p{M}\p{N} .&'()-]{2,60}$/u.test(payee)||!/[\p{L}]/u.test(payee))return {key:'payee',error:'Enter the supplier name from the quote.'}
  if(!/^[a-z0-9][a-z0-9._-]{1,79}@[a-z][a-z0-9.-]{1,39}$/i.test(vpa))return {key:'vpa',error:'Enter a UPI ID such as supplier@bank.'}
  if(!/^\d{1,9}(\.\d{1,2})?$/.test(amount)||Number(amount)<=0)return {key:'amount',error:'Enter a positive amount with up to two decimal places.'}
- return {uri:'upi://pay?pa='+encodeURIComponent(vpa)+'&pn='+encodeURIComponent(payee)+'&am='+Number(amount).toFixed(2)+'&cu=INR'}
+ return {amount:Number(amount),uri:'upi://pay?pa='+encodeURIComponent(vpa)+'&pn='+encodeURIComponent(payee)+'&am='+Number(amount).toFixed(2)+'&cu=INR'}
 }
-function appLink(uri,index,agent){
+function upiDevice(nav){
+ if(/Android/i.test(nav.userAgent)||nav.userAgentData?.platform==='Android')return 'Android'
+ if(/iPhone|iPad|iPod/i.test(nav.userAgent)||(nav.platform==='MacIntel'&&nav.maxTouchPoints>1))return 'iOS'
+ return 'desktop'
+}
+function appLink(uri,index,device,fallback){
+ if(index===3)return uri
  const pkg=methods[index][2]
- if(pkg&&/Android/i.test(agent))return uri.replace('upi://','intent://')+'#Intent;scheme=upi;package='+pkg+';end'
- if(/iPhone|iPad/i.test(agent))return uri.replace('upi://',['phonepe://','gpay://upi/','paytmmp://','upi://'][index])
+ if(pkg&&/Android/i.test(device)){
+ const back=fallback?'S.browser_fallback_url='+encodeURIComponent(fallback)+';':''
+ return uri.replace('upi://','intent://')+'#Intent;scheme=upi;package='+pkg+';'+back+'end'
+ }
+ if(/iOS|iPhone|iPad|iPod/i.test(device)){
+ const scheme=['phonepe://pay','gpay://upi/pay','paytmmp://pay'][index]
+ if(scheme)return uri.replace('upi://pay',scheme)
+ }
  return uri
 }
