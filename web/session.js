@@ -26,7 +26,7 @@ async function syncProfile(){
  finally{saving=false}
 }
 function exitProject(){
- if(!demoMode&&(saving||changed)&&!confirm('Some changes have not been saved. Leave anyway?'))return
+ if(!demoMode&&(saving||changed)&&!confirm(localized('Some changes have not been saved. Leave anyway?')))return
  if(!demoMode)fetch('/api/logout',{method:'POST',headers:{Authorization:'Bearer '+sessionStorage.token,'Content-Type':'application/json'},body:'{}',keepalive:true})
  sessionStorage.clear();location.replace('/')
 }

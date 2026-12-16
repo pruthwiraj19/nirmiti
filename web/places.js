@@ -1,12 +1,13 @@
 const searchForm=`<form id=searchSite><label>Village, town, city or PIN code<input id=searchTerm type=search placeholder="Try Nashik or 422001" autocomplete=off></label>
-<div id=results aria-live=polite></div><details id=manual><summary>Enter location manually</summary>
+<p style="font-size:14px">Search by name in English or enter a PIN code.</p><div id=results aria-live=polite></div><details id=manual><summary>Enter location manually</summary>
 <label>Village, town or city<input required name=town maxlength=65 pattern=".*\\S.*"></label>
 <label>PIN code<input required name=pin inputmode=numeric pattern="[1-9][0-9]{5}" maxlength=6></label>
 <button class=primary>Use this location →</button></details></form>`
 let places
 function setupSearch(done){
  const f=document.getElementById('searchSite'),q=f.querySelector('#searchTerm'),out=f.querySelector('#results')
- const norm=s=>s.toLowerCase().replace(/aurangabad/g,'chhatrapatisambhajinagar').replace(/osmanabad/g,'dharashiv').replace(/nasik/g,'nashik').replace(/\s/g,'')
+ const numerals=s=>s.replace(/[०-९০-৯૦-૯௦-௯౦-౯]/g,c=>String((c.charCodeAt(0)-6)%16))
+ const norm=s=>numerals(s).toLowerCase().replace(/aurangabad/g,'chhatrapatisambhajinagar').replace(/osmanabad/g,'dharashiv').replace(/nasik/g,'nashik').replace(/\s/g,'')
  function update(){
  const key=norm(q.value)
  out.replaceChildren()
@@ -17,6 +18,7 @@ function setupSearch(done){
  const b=document.createElement('button');b.type='button';b.textContent=town+' · '+district+' · '+pin;b.onclick=()=>done(town,String(pin));out.append(b)
  }
  }
+ f.elements.pin.oninput=()=>{f.elements.pin.value=numerals(f.elements.pin.value)}
  q.oninput=update
  q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();out.querySelector('button')?.click()}}
  f.onsubmit=e=>{e.preventDefault();done(f.elements.town.value.trim(),f.elements.pin.value)}

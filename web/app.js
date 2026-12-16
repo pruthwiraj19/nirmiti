@@ -26,7 +26,7 @@ range(5,[...bars('JSW Neosteel Fe 550D',[8,12,16,20]),...bars('JSW Neosteel CRS'
 range(6,[['Crabtree Athena Switch','6 A · 2-way'],['Crabtree Athena Socket','6 A · 3-pin'],...wires('Life Line Plus S3 House Wire',[1,1.5,2.5,4]),['DH MCB','16 A · single pole']])
 range(7,[...wires('FR House Wire',[1,1.5,4]),...wires('FRLS House Wire',[1.5,2.5,4]),...wires('FinoUltra House Wire',[1.5,2.5])])
 range(8,[...bars('SAIL SeQR TMT',[8,10,12,20,25]),...bars('SAIL TMT Fe 500D',[10,12,16])])
-const normal=s=>s.toLowerCase().replace(/²/g,'2').replace(/[^a-z0-9.]/g,'')
+const normal=s=>s.toLowerCase().replace(/²/g,'2').replace(/[^\p{L}\p{M}0-9.]/gu,'')
 const sources={
  ut:'https://www.ultratechcement.com/for-homebuilders/products/overview',
  www:'https://www.tatatiscon.co.in/',
@@ -88,7 +88,7 @@ function cover(ids,b){
 function matches(b){
  const terms=q.value.trim().split(/\s+/).map(normal)
  return b.ids.filter(i=>{
- const label=normal([...data[i].slice(0,3),cats[b.type],b.type===2?'TMT rebar':''].join(' '))
+ const label=normal([...data[i].slice(0,3),cats[b.type],localized(cats[b.type]),b.type===2?'TMT rebar':''].join(' '))
  return terms.every(word=>label.includes(word))
  })
 }
@@ -133,7 +133,7 @@ function show(title,body){d.innerHTML=`<div class=row><h2>${title}</h2><button a
 function basket(){
 let ids=Object.keys(cart)
 show('Your basket',ids.length?'<button class=edit id=siteEdit onclick="locationForm(basket)"></button>'+ids.map(i=>`<div class="row item"><div>${data[i][1].startsWith(data[i][0])?"":data[i][0]+" · "}${data[i][1]}<br><small style="margin-top:6px;letter-spacing:0">${data[i][2]}</small></div><input type=number aria-label="Quantity" min=1 max=99999 value="${cart[i]}" onchange="this.value=cart[${i}]=Math.min(99999,Math.max(1,Math.floor(+this.value)));render()"><button aria-label="Remove" onclick="delete cart[${i}];render();basket()">✕</button></div>`).join('')+'<p>Share your list with a supplier to request current prices and delivery charges.</p><button class=orange onclick="shareList()">Share via WhatsApp ↗</button><button onclick="downloadList()">Download list ↓</button><button class=dark onclick="payment()">Pay a quote</button>':'<p>Your basket is empty.</p><button class=orange onclick="d.close();products.scrollIntoView()">Browse materials →</button>');if(ids.length)document.getElementById('siteEdit').textContent=siteName()+' · Edit'}
-function list(){return 'Please quote these materials including delivery.\n'+(accountStore.town?'Site: '+siteName()+'\n':'')+Object.keys(cart).map(i=>cart[i]+' × '+data[i].slice(0,3).join(' · ')).join('\n')}
+function list(){return localized('Please quote these materials including delivery.')+'\n'+(accountStore.town?localized('Site')+' '+siteName()+'\n':'')+Object.keys(cart).map(i=>cart[i]+' × '+data[i].slice(0,3).join(' · ')).join('\n')}
 function shareList(){if(!accountStore.town)return locationForm(basket);window.open('https://wa.me/?text='+encodeURIComponent(list()),'_blank','noopener')}
 function downloadList(){let a=document.createElement('a');a.href='data:text/plain;charset=utf-8,'+encodeURIComponent(list());a.download='Nirmiti-quote.txt';a.click()}
 function calc(){show('Concrete volume','<p>Estimate concrete for a rectangular slab using dimensions from your engineer.</p><form onsubmit="event.preventDefault();result.textContent=(lengthM.value*widthM.value*depthMM.value/1000).toFixed(3)+\' m³ of concrete before wastage\'">'+['Length (m)','Width (m)','Thickness (mm)'].map((s,i)=>s+'<input required type=number min=0.001 step=any aria-label="'+s+'" id="'+['lengthM','widthM','depthMM'][i]+'">').join('')+'<button class=dark>Calculate volume</button><br><output id=result></output></form>')}
@@ -164,7 +164,7 @@ const roles=['Civil engineer','Interior designer','Skilled labour']
 const tasks=[['Free initial consultation','Site visit','Building plan','Cost estimate','Construction supervision'],['Free initial consultation','Home consultation','Kitchen design','Room layout','Full home interior'],['Mason','Electrician','Plumber','Carpenter','Painter','General labourer']]
 function service(i){
  show(roles[i],`<p>Request availability and confirm any fees for follow-up work. Choose your contact in WhatsApp.</p>
- <form id="job">Work required<select name="task" aria-label="Work required">${tasks[i].map(v=>'<option>'+v+'</option>').join('')}</select>
+ <form id="job">Work required<select name="task" aria-label="Work required">${tasks[i].map(v=>'<option value="'+v+'">'+v+'</option>').join('')}</select>
  ${i===2?'Workers needed<input aria-label="Workers needed" name="workers" required type="number" min="1" max="500" value="1">':''}
  ${locationFields()}Preferred date<input type="date" name="when" aria-label="Preferred date" required>
  Project notes (optional)<input name="notes" aria-label="Project notes" maxlength="300" placeholder="Area, duration or other details">
@@ -176,7 +176,7 @@ function service(i){
  f.onsubmit=e=>{
  e.preventDefault();saveSite(f)
  const v=Object.fromEntries(new FormData(f))
- const message=['Please confirm availability and any follow-up fees for '+roles[i]+'.',v.task,v.workers?'Workers needed: '+v.workers:'',siteName(),'Preferred date: '+v.when,v.notes].filter(Boolean).join('\n')
+ const message=[localized('Please confirm availability and any follow-up fees for')+' '+localized(roles[i])+'.',localized(v.task),v.workers?localized('Workers needed')+' '+v.workers:'',siteName(),localized('Preferred date')+' '+v.when,v.notes].filter(Boolean).join('\n')
  window.open('https://wa.me/?text='+encodeURIComponent(message),'_blank','noopener')
  }
 }
@@ -229,7 +229,7 @@ function choosePay(index){
  e.preventDefault()
  const values=Object.fromEntries(new FormData(f))
  const result=upiDetails(values)
- if(result.error){const field=f.elements[result.key];field.setCustomValidity(result.error);field.reportValidity();return}
+ if(result.error){const field=f.elements[result.key];field.setCustomValidity(localized(result.error));field.reportValidity();return}
  const qr=qrcode(0,'M')
  qr.addData(result.uri);qr.make()
  review.innerHTML=`<strong></strong><p id="recipient"></p><p>Check this UPI ID with the supplier. The name you entered is unverified.</p>

@@ -13,9 +13,7 @@ const rows=items=>items.map(([a,b])=>`<div class=row><span>${a}</span><b>${b}</b
 const formValues=f=>Object.fromEntries(new FormData(f))
 const whatsapp=text=>window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener,noreferrer')
 const wide=(title,html)=>show(title,'<div class=wide>'+html+'</div>')
-const lang=byId('language')
-lang.value=accountStore.homeLang||'en'
-function tr(en,mr,hi){return lang.value==='mr'?mr:lang.value==='hi'?hi:en}
+function tr(en){return en}
 byId('packages').innerHTML=packs.map(([name,rate,desc],i)=>`<div><h3>${name}</h3><strong>${money(rate)} / sq ft</strong><p>${desc}</p><button class=dark onclick="planner(${i})">Plan with ${name} →</button></div>`).join('')
 byId('workers').innerHTML=roles.map((name,i)=>`<div><img loading=lazy src="pro${i}.jpg" alt=""><h3>${name}</h3><p>${tasks[i].slice(i===2?0:1).join(' · ')}</p><button class=dark onclick="service(${i})">${i===2?'Request labour':'Request free consultation'} →</button></div>`).join('')
 function filterShop(type){cat=type;q.value='';render();byId('products').scrollIntoView()}
@@ -61,7 +59,7 @@ function downloadCSV(name,lines){
 }
 function exportPlan(){
  const p=draft,{area,total,quantities,stages}=estimate(p)
- downloadCSV('Nirmiti-estimate',[['Nirmiti preliminary estimate',p.city],['Package',packs[p.tier][0]],['Total area in sq ft',area],['Rate in INR',p.rate],['Estimated total in INR',total],['Budget in INR',p.budget],...stages,...quantities,['Excludes land, permissions, professional fees and taxes'],[notes.join(' ')]])
+ downloadCSV('Nirmiti-estimate',[['Nirmiti preliminary estimate',p.city],['Package',packs[p.tier][0]],['Total area in sq ft',area],['Rate in INR',p.rate],['Estimated total in INR',total],['Budget in INR',p.budget],...stages,...quantities,['Excludes land, permissions, professional fees and taxes'],[notes.map(localized).join(' ')]].map(([k,...v])=>[localized(k),...v]))
 }
 function layouts(i=1){
  const rooms=['Living & dining','Kitchen','Bath','Bedroom 1','Bedroom 2','Bedroom 3']
@@ -91,41 +89,17 @@ function project(){
  <h3>Project log</h3><form id=record><div class=duo>${selectField('Record type','kind',logs,0)}${field('Date','day',new Date().toLocaleDateString('sv-SE'),'type=date required')}</div>
  ${field('Details','text','','maxlength=140 required')}${field('Expense (₹)','cost','','type=number step=0.01 min=0.01 max=999999999 required')}
  <button class=dark>Add record</button></form>
- ${state.entries.map((x,i)=>`<div class=panel><div class=row><b>${logs[x.kind]} · ${esc(x.day)}</b><button onclick="state.entries.splice(${i},1);persist();project()">Remove</button></div>${esc(x.text)} ${x.cost?money(x.cost):''}</div>`).join('')}
+ ${state.entries.map((x,i)=>`<div class=panel><div class=row><b>${logs[x.kind]} · ${esc(x.day)}</b><button onclick="state.entries.splice(${i},1);persist();project()">Remove</button></div><span data-original>${esc(x.text)}</span> ${x.cost?money(x.cost):''}</div>`).join('')}
  ${state.entries.length?'<button onclick="exportLog()">Download project log ↓</button>':''}`)
  const f=byId('record')
  f.elements.kind.onchange=()=>{const a=f.elements.cost;a.disabled=a.parentElement.hidden=f.elements.kind.value!=='0'}
  f.onsubmit=e=>{e.preventDefault();state.entries.unshift(formValues(f));persist();project()}
 }
-function exportLog(){downloadCSV('Nirmiti-project',[['Type','Date','Details','Expense INR'],...state.entries.map(x=>[logs[x.kind],x.day,x.text,x.cost||''])])}
+function exportLog(){downloadCSV('Nirmiti-project',[['Type','Date','Details','Expense INR'].map(localized),...state.entries.map(x=>[localized(logs[x.kind]),x.day,x.text,x.cost||''])])}
 function feedback(){
  wide('Share your experience','<form id=story>'+field('What helped with your project?','message','','required maxlength=500')+'<p>Choose your contact on WhatsApp. Sending feedback does not publish it.</p><button class=dark>Share on WhatsApp ↗</button></form>')
  byId('story').onsubmit=e=>{e.preventDefault();whatsapp(formValues(e.target).message)}
 }
-const translations={
- mr:['मोफत सेवा','साहित्य','तज्ज्ञ','माझा प्रकल्प','महाराष्ट्रात घर बांधणी','विश्वासाने बांधा','तुमचे घर','खर्चाचा अंदाज घ्या, मोफत मार्गदर्शन मिळवा आणि बांधकामासाठी साहित्य व तज्ज्ञ शोधा.','मोफत नियोजन करा','साहित्य पहा','मोफत अंदाज','मोफत पहिला सल्ला','खर्चाचा अंदाज','बजेट ठरवा','साहित्याची यादी','प्रमाणाचा अंदाज घ्या','घराचे आराखडे','१ ते ३ बीएचके नमुने','अभियंत्यांना विचारा','सल्ला मागवा','अंतर्गत सजावट','खोल्यांची मांडणी','उत्पादनांची तुलना','वैशिष्ट्ये तपासा','मोफत'],
- hi:['मुफ़्त सेवाएँ','सामग्री','विशेषज्ञ','मेरा प्रोजेक्ट','महाराष्ट्र में गृह निर्माण','भरोसे के साथ','अपना घर बनाएँ','बजट बनाएँ, मुफ़्त सलाह लें और निर्माण के लिए सामग्री और विशेषज्ञ खोजें।','मुफ़्त योजना बनाएँ','सामग्री देखें','मुफ़्त अनुमान','पहली सलाह मुफ़्त','लागत का अनुमान','बजट बनाएँ','सामग्री की सूची','मात्रा का अनुमान लें','घर के नक्शे','१ से ३ बीएचके विकल्प','इंजीनियर से पूछें','सलाह का अनुरोध करें','इंटीरियर डिज़ाइन','कमरों की योजना','उत्पादों की तुलना','खूबियाँ देखें','मुफ़्त']
-}
-function translateHome(){
- const t=translations[lang.value]
- if(!t)return
- document.querySelectorAll('.links>*').forEach((a,i)=>a.textContent=t[i])
- document.querySelector('article small').textContent=t[4]
- document.querySelector('h1').innerHTML=t[5]+'<br><em>'+t[6]+'</em>'
- document.querySelector('article p').textContent=t[7]
- document.querySelector('.buttons button').textContent=t[8]
- document.querySelector('.buttons a').textContent=t[9]
- document.querySelector('.checks').textContent='✓ '+t[10]+' · ✓ '+t[11]
- document.querySelector('#free h2').textContent=t[0]
- document.querySelectorAll('.tiles button').forEach((el,i)=>{
- el.querySelector('strong').textContent=t[12+i*2]
- el.querySelector('i').textContent=t[13+i*2]
- el.querySelector('b').textContent=t[24]
- })
- document.querySelector('article').lang=lang.value
-}
-lang.onchange=()=>{accountStore.homeLang=lang.value;location.reload()}
-translateHome()
 function detail(id,i){
  const [brand,name,size]=data[i],b=brands[id]
  const other=brands.filter(x=>x.type===b.type).flatMap(x=>x.ids).filter(n=>n!==i&&guideKey(n)===n&&guideKey(n)!==guideKey(i))
@@ -139,7 +113,7 @@ function detail(id,i){
  f.oninput=()=>{byId('costLine').textContent=price.value&&f.checkValidity()?'Estimated subtotal '+(qty.value*price.value).toLocaleString('en-IN',{style:'currency',currency:'INR'}):'Enter a quoted unit price to calculate your subtotal.'}
  f.oninput()
  f.onsubmit=e=>{e.preventDefault();cart[i]=+qty.value;render();basket()}
- byId('quoteItem').onclick=()=>{if(f.reportValidity())whatsapp('Please quote your delivered price and availability for '+qty.value+' × '+brand+' '+name+' · '+size+(accountStore.town?' at '+siteName():''))}
+ byId('quoteItem').onclick=()=>{if(f.reportValidity())whatsapp(localized('Please quote your delivered price and availability for')+' '+qty.value+' × '+brand+' '+name+' · '+size+(accountStore.town?' at '+siteName():''))}
 }
 
 if(demoMode&&location.hash==='#plan'){planner();history.replaceState(null,'','/home.html')}

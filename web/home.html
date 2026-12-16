@@ -29,7 +29,7 @@ dialog:has(.family){width:min(94%,760px);max-height:88dvh}
 @media(max-width:430px){.tools button:last-child{font-size:12px}.tools button:last-child svg{display:none}#place{max-width:32vw}}
 </style>
 <link rel=stylesheet href="home.css">
-<link rel=stylesheet href="search.css"><div id=sessionBar></div><header><a href="#" class=logo><img src="nirmiti.svg" alt="">Nirmiti</a>
+<link rel=stylesheet href="search.css"><link rel=stylesheet href="language.css"><div id=sessionBar></div><header><a href="#" class=logo><img src="nirmiti.svg" alt="">Nirmiti</a>
 <div class=links><a href="#free">Free services</a><a href="#shop">Materials</a><a href="#pros">Professionals</a><button onclick="project()">My project</button></div>
 <div class=controls><button onclick="locationForm()" class=location><!-- @license lucide-static v0.468.0 - ISC -->
 <svg
@@ -47,7 +47,7 @@ dialog:has(.family){width:min(94%,760px);max-height:88dvh}
   <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
   <circle cx="12" cy="10" r="3" />
 </svg>
-<span id=place></span>⌄</button><select id=language aria-label="Home and planner language"><option value=en>English</option><option value=mr>मराठी</option><option value=hi>हिन्दी</option></select><button class=dark onclick="basket()"><!-- @license lucide-static v0.468.0 - ISC -->
+<span id=place></span>⌄</button><div class=languageBox><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg><select id=language aria-label="Select language"></select><span id=languageError role=alert></span></div><button class=dark onclick="basket()"><!-- @license lucide-static v0.468.0 - ISC -->
 <svg
   class="lucide lucide-shopping-bag"
   xmlns="http://www.w3.org/2000/svg"
@@ -374,4 +374,4 @@ dialog:has(.family){width:min(94%,760px);max-height:88dvh}
 </main>
 <footer>Nirmiti · Maharashtra &nbsp; | &nbsp; Product photos come from the manufacturers linked in the catalogue. Packaging varies by size. Confirm specifications, prices and availability with your supplier.</footer>
 <dialog id=d></dialog>
-<script src="places.js"></script><script src="session.js"></script><script src="qr.js"></script><script src="app.js"></script><script src="home.js"></script></html>
+<script src="language.js"></script><script src="places.js"></script><script src="session.js"></script><script src="qr.js"></script><script src="app.js"></script><script src="home.js"></script></html>
