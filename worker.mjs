@@ -17,21 +17,29 @@ async function api(req,db,path){
  await db.prepare('CREATE TABLE IF NOT EXISTS members (name TEXT PRIMARY KEY,salt TEXT,digest TEXT,session TEXT,expiry INTEGER,project TEXT,rev INTEGER,attempts INTEGER,reset_at INTEGER)').run()
  const now=Date.now()
  if(path==='register'||path==='login'){
- const {user,pw}=body
- if(typeof user!=='string'||!/^\w{3,30}$/.test(user)||typeof pw!=='string'||pw.length<10||pw.length>128)return fail('Use a valid username and at least 10 password characters.')
- const name=user.toLowerCase(),token=crypto.randomUUID()+crypto.randomUUID(),session=await hash(token),expiry=now+86400000
- if(path==='register'){
- const salt=crypto.randomUUID(),digest=await derive(pw,salt)
- const r=await db.prepare("INSERT OR IGNORE INTO members VALUES(?,?,?,?,?,'{}',0,0,0)").bind(name,salt,digest,session,expiry).run()
- if(!r.meta.changes)return fail('Choose another username or sign in.',409)
- return reply({token,profile:{},revision:0})
+ const register=path==='register'
+ const text=v=>typeof v==='string'?v.trim():''
+ const name=text(register?body.email:body.user).toLowerCase()
+ const token=crypto.randomUUID()+crypto.randomUUID(),session=await hash(token),expiry=now+86400000
+ if(register){
+ const fullName=text(body.fullName),town=text(body.town),pin=text(body.pin)
+ const phone=text(body.phone).replace(/[ ()-]/g,'').replace(/^(?:\+91|91|0)(?=\d{10}$)/,'')
+ if(!/\p{L}/u.test(fullName)||fullName.length>90||!/[\p{L}\p{N}]/u.test(town)||town.length>80||!/^([1-9]\d{5})$/.test(pin)||!/^([6-9]\d{9})$/.test(phone)||name.length>254||!/^\S+@[^\s@]+\.[^\s@]+$/.test(name)||name.split('@').length!==2)return fail('Check your name, location, PIN code, mobile number and email.')
+ const code=hex(crypto.getRandomValues(new Uint8Array(12)))
+ const salt=crypto.randomUUID(),digest=await derive(code,salt)
+ const profile={fullName,town,pin,phone,email:name}
+ const r=await db.prepare("INSERT OR IGNORE INTO members VALUES(?,?,?,?,?,?,0,0,0)").bind(name,salt,digest,session,expiry,JSON.stringify(profile)).run()
+ if(!r.meta.changes)return fail('This email is already registered. Please sign in.',409)
+ return reply({token,profile,revision:0,code})
  }
+ const pw=body.pw
+ if(!name||name.length>254||typeof pw!=='string'||!pw||pw.length>128)return fail('Check your email and sign-in code or your existing username and password.')
  const row=await db.prepare('SELECT * FROM members WHERE name=?').bind(name).first()
  if(row&&row.attempts>=8&&row.reset_at>now)return fail('Please try again in 15 minutes.',429)
  const digest=await derive(pw,row?.salt||crypto.randomUUID())
  if(!row||row.digest!==digest){
  if(row)await db.prepare('UPDATE members SET attempts=CASE WHEN reset_at>? THEN attempts+1 ELSE 1 END,reset_at=CASE WHEN reset_at>? THEN reset_at ELSE ? END WHERE name=?').bind(now,now,now+900000,name).run()
- return fail('Check your username and password.',401)
+ return fail('Check your email and sign-in code or your existing username and password.',401)
  }
  await db.prepare('UPDATE members SET session=?,expiry=?,attempts=0 WHERE name=?').bind(session,expiry,name).run()
  return reply({token,profile:JSON.parse(row.project),revision:row.rev})
