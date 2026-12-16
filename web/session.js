@@ -31,4 +31,4 @@ function exitProject(){
  sessionStorage.clear();location.replace('/')
 }
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
-document.getElementById('sessionBar').innerHTML=demoMode?'<span>Demo · Changes stay in this tab</span><button onclick="exitProject()">Exit demo & sign in →</button>':'<button id=saveState onclick="syncProfile()">My account</button><button onclick="exitProject()">Sign out</button>'
+document.getElementById('sessionBar').innerHTML=demoMode?'<span>Demo · Changes stay in this tab</span><button onclick="exitProject()">Exit demo & sign in →</button>':'<button onclick="mobileSettings()">Settings</button><button id=saveState onclick="syncProfile()">My account</button><button onclick="exitProject()">Sign out</button>'

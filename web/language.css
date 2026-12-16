@@ -44,3 +44,8 @@ html:not([lang=en]) .steps p{line-height:1.7}
 #languageError:empty{display:none}#languageError{color:#9a320e;font-size:14px}
 @media(max-width:780px){.controls .languageBox svg{display:none}.controls .languageBox #language{width:82px}.top .languageBox #language{width:111px}.top .languageBox{max-width:50%}header .links{flex:1 1 100%}html:not([lang=en]) .controls .location{max-width:70px}}
 @media(max-width:405px){header .controls{flex:1 1 100%;justify-content:space-between}header .logo{margin:auto}.controls .location{max-width:105px!important}}
+.access .waChoice,dialog .waChoice{display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:1.5;font-weight:400;margin:16px 0;text-align:start;color:#233c60;cursor:pointer}
+.access .waChoice input,dialog .waChoice input{width:19px;height:19px;flex:none;margin:2px 0;padding:0;accent-color:#315ba0}
+.smsNotice,#mobileAction{font-size:14px;color:#575e73;line-height:1.5}
+.otpForm input{letter-spacing:4px}.otpForm button:disabled,.registration button:disabled{opacity:.55;cursor:wait}
+.access [hidden]{display:none!important}#sessionBar{flex-wrap:wrap}

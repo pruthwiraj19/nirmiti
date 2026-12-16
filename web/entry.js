@@ -13,7 +13,7 @@ function login(register=false){
  <div id=results></div>
  <label>PIN code<input name=pin inputmode=numeric autocomplete=postal-code required maxlength=6 pattern="[1-9][0-9]{5}" placeholder="6 digits"></label>
  <label>Contact number<input name=phone type=tel autocomplete=tel required maxlength=20 placeholder="10-digit Indian mobile number"></label>
- <label>Email address<input name=email type=email autocomplete=email required maxlength=254></label>`:`
+ <label>Email address<input name=email type=email autocomplete=email required maxlength=254></label>${consentField}<p class=smsNotice>Checking SMS availability…</p>`:`
  <label>Email or existing username<input name=user required autocomplete=username autocapitalize=none maxlength=254></label>
  <label>Sign-in code or password<input type=password name=pw required maxlength=128 autocomplete=current-password></label>`
  access.innerHTML=`<span class=kicker>NIRMITI ACCOUNT</span><h2>${register?'Create your account':'Welcome back'}</h2><p>${register?'Enter your building site and contact details. We will save them with your project.':'Sign in to continue planning your home.'}</p>
@@ -23,6 +23,12 @@ function login(register=false){
  <div class=divider>or</div><button class=alt onclick="location.hash='demo'">▷ &nbsp; Explore demo without signing in</button>`
  const f=get('auth'),submit=f.querySelector('[type=submit]')
  if(register){
+ submit.disabled=true
+ mobileApi('sms-status').then(({enabled})=>{
+ f.querySelector('.smsNotice').textContent=enabled?'Updates can start only after mobile verification.':smsOff
+ if(enabled)submit.textContent='Send SMS code'
+ submit.disabled=false
+ }).catch(()=>{f.querySelector('.smsNotice').textContent=smsError})
  const {town,pin,phone}=f.elements,out=get('results')
  for(const field of [pin,phone])field.oninput=()=>{field.value=field.value.replace(/[०-९০-৯૦-૯௦-௯౦-౯]/g,c=>String((c.charCodeAt(0)-6)%16))}
  let selected=''
@@ -45,7 +51,22 @@ function login(register=false){
  f.onsubmit=async e=>{
  e.preventDefault();if(submit.disabled)return;submit.disabled=true
  try{
- const data=await request(register?'register':'login',Object.fromEntries(new FormData(f)))
+ const fields=Object.fromEntries(new FormData(f))
+ if(register)fields.whatsapp=f.elements.whatsapp.checked
+ const send=otp=>request(register?'register':'login',{...fields,otp})
+ const data=await send()
+ if(!f.isConnected)return
+ if(data.pending){
+ const previous=[...access.children]
+ previous.forEach(el=>el.hidden=true)
+ codeStep(access,send,finish,()=>{previous.forEach(el=>el.hidden=false);submit.disabled=false})
+ return
+ }
+ finish(data)
+ }catch(err){f.querySelector('p').textContent=err.message;submit.disabled=false}
+ }
+
+ function finish(data){
  sessionStorage.token=data.token;sessionStorage.mode='user';sessionStorage.workspace=JSON.stringify(data.profile);sessionStorage.revision=data.revision
  if(!register){pickLocation('home',data.profile);return}
  access.innerHTML='<h2>Your sign-in code</h2><p>Save this private code now. You will need it with your email to sign in again. It is shown only once and cannot be recovered.</p><code id=secret data-original></code><button class=text id=copyCode>Copy code</button><button class=primary id=goHome>Continue to my project →</button>'
@@ -53,7 +74,6 @@ function login(register=false){
  get('tour').hidden=true
  get('copyCode').onclick=async()=>{try{await navigator.clipboard.writeText(data.code);get('copyCode').textContent='Copied'}catch{const range=document.createRange();range.selectNodeContents(get('secret'));window.getSelection().removeAllRanges();window.getSelection().addRange(range)}}
  get('goHome').onclick=()=>location.replace('/home.html')
- }catch(err){f.querySelector('p').textContent=err.message;submit.disabled=false}
  }
 }
 function startDemo(dest){
