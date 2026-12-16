@@ -39,7 +39,7 @@ const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Contro
 const fail=(error,status=400)=>reply({error},status)
 async function api(req,env,path){
  const db=env.DB
- const enabled=Boolean(env.TWILIO_ACCOUNT_SID||env.TWILIO_AUTH_TOKEN||env.TWILIO_VERIFY_SERVICE_SID)
+ const enabled=Boolean(env.TWILIO_ACCOUNT_SID&&env.TWILIO_AUTH_TOKEN&&env.TWILIO_VERIFY_SERVICE_SID)
  if(path==='sms-status')return reply({enabled})
  if(req.method!=='POST'||!req.headers.get('content-type')?.startsWith('application/json'))return fail('Invalid request')
  if(!db)return fail('Accounts are temporarily unavailable.',503)
@@ -58,14 +58,13 @@ async function api(req,env,path){
  const fullName=text(body.fullName),town=text(body.town),pin=text(body.pin)
  const phone=text(body.phone).replace(/[ ()-]/g,'').replace(/^(?:\+91|91|0)(?=\d{10}$)/,'')
  if(!/\p{L}/u.test(fullName)||fullName.length>90||!/[\p{L}\p{N}]/u.test(town)||town.length>80||!/^([1-9]\d{5})$/.test(pin)||!/^([6-9]\d{9})$/.test(phone)||name.length>254||!/^\S+@[^\s@]+\.[^\s@]+$/.test(name)||name.split('@').length!==2)return fail('Check your name, location, PIN code, mobile number and email.')
- if(enabled){
+ if(!enabled)return unavailable()
  if(await db.prepare('SELECT name FROM members WHERE name=?').bind(name).first())return fail('This email is already registered. Please sign in.',409)
  const gate=await verifySms(req,env,phone,body.otp,now)
  if(gate)return gate
- }else if(body.otp!==undefined)return unavailable()
  const code=hex(crypto.getRandomValues(new Uint8Array(12)))
  const salt=crypto.randomUUID(),digest=await derive(code,salt)
- const profile={fullName,town,pin,phone,email:name,verifiedAt:enabled?now:null,...consent(body.whatsapp===true,now)}
+ const profile={fullName,town,pin,phone,email:name,verifiedAt:now,...consent(body.whatsapp===true,now)}
  const r=await db.prepare("INSERT OR IGNORE INTO members VALUES(?,?,?,?,?,?,0,0,0)").bind(name,salt,digest,session,expiry,JSON.stringify(profile)).run()
  if(!r.meta.changes)return fail('This email is already registered. Please sign in.',409)
  return reply({token,profile,revision:0,code})

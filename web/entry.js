@@ -24,11 +24,15 @@ function login(register=false){
  const f=get('auth'),submit=f.querySelector('[type=submit]')
  if(register){
  submit.disabled=true
+ submit.textContent='Send SMS code'
+ const notice=f.querySelector('.smsNotice')
+ notice.setAttribute('role','status')
+ f.prepend(notice)
+ const paused='Registration is paused because SMS verification is unavailable. Please try again later or explore the demo.'
  mobileApi('sms-status').then(({enabled})=>{
- f.querySelector('.smsNotice').textContent=enabled?'Updates can start only after mobile verification.':smsOff
- if(enabled)submit.textContent='Send SMS code'
- submit.disabled=false
- }).catch(()=>{f.querySelector('.smsNotice').textContent=smsError})
+ notice.textContent=enabled?'A mobile OTP is required to create your account.':paused
+ submit.disabled=!enabled
+ }).catch(()=>{notice.textContent=paused})
  const {town,pin,phone}=f.elements,out=get('results')
  for(const field of [pin,phone])field.oninput=()=>{field.value=field.value.replace(/[०-९০-৯૦-૯௦-௯౦-౯]/g,c=>String((c.charCodeAt(0)-6)%16))}
  let selected=''
