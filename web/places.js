@@ -5,6 +5,7 @@ const searchForm=`<form id=searchSite><label>Village, town, city or PIN code<inp
 <button class=primary>Use this location →</button></details></form>`
 let places
 function setupSearch(done){
+ if(window.astryxForms)return window.astryxForms.mountLocation(document.getElementById('searchSite'),done)
  const f=document.getElementById('searchSite'),q=f.querySelector('#searchTerm'),out=f.querySelector('#results')
  const numerals=s=>s.replace(/[०-९০-৯૦-૯௦-௯౦-౯]/g,c=>String((c.charCodeAt(0)-6)%16))
  const norm=s=>numerals(s).toLowerCase().replace(/aurangabad/g,'chhatrapatisambhajinagar').replace(/osmanabad/g,'dharashiv').replace(/nasik/g,'nashik').replace(/\s/g,'')

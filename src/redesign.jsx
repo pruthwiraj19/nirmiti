@@ -6,6 +6,20 @@ import '@astryxdesign/theme-neutral/fonts.css'
 import '@astryxdesign/core/astryx.css'
 import '@astryxdesign/theme-neutral/theme.css'
 import './redesign.css'
+import { openPayment } from './payment.jsx'
+import { renderLogin, unmountLogin } from './account.jsx'
+import { showDialog } from './dialog.jsx'
+import { openPlanner } from './planner.jsx'
+import * as forms from './forms.jsx'
+
+window.openAstryxPayment = openPayment
+window.renderAstryxLogin = renderLogin
+window.unmountAstryxLogin = unmountLogin
+window.showAstryxDialog = showDialog
+window.openAstryxPlanner = openPlanner
+window.astryxForms = forms
+window.dispatchEvent(new Event('nirmiti-ready'))
+if (document.getElementById('auth')) window.login()
 
 function House() {
   const host = useRef(null)

@@ -38,6 +38,7 @@ function checkRegistration(form){
  return invalid.length===0
 }
 function login(register=false){
+ if(window.renderAstryxLogin)return window.renderAstryxLogin(register)
  const fields=register?`
  <label>Full name<input name=fullName autocomplete=name required maxlength=90></label>
  <label>Building location<input name=town autocomplete=address-level2 required maxlength=80 placeholder="Village, town or city"></label>
@@ -139,6 +140,7 @@ function startDemo(dest){
  pickLocation(dest,{})
 }
 function pickLocation(dest,profile){
+ window.unmountAstryxLogin?.()
  get('welcome').hidden=false;get('demo').hidden=true
  get('tour').textContent='← Back';get('tour').onclick=()=>{sessionStorage.clear();route()}
  access.innerHTML=`<span class=kicker>PROJECT LOCATION</span><h2>Where do you want to build your house?</h2><p>Search Maharashtra postal areas. Confirm your PIN code before requesting delivery.</p>

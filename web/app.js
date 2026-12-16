@@ -129,14 +129,15 @@ function pick(i,button){
 }
 q.oninput=()=>{cat=0;render();if(q.value)window.scrollTo(0,products.offsetTop-document.querySelector("header").offsetHeight)}
 function add(i){if(cart[i])return basket();cart[i]=1;render()}
-function show(title,body){d.innerHTML=`<div class=row><h2>${title}</h2><button aria-label="Close" onclick="d.close()">✕</button></div>${body}`;if(!d.open)d.showModal();d.scrollTop=0}
+function show(title,body){if(window.showAstryxDialog)return window.showAstryxDialog(title,body);d.innerHTML=`<div class=row><h2>${title}</h2><button aria-label="Close" onclick="d.close()">✕</button></div>${body}`;if(!d.open)d.showModal();d.scrollTop=0}
 function basket(){
 let ids=Object.keys(cart)
+if(window.astryxForms)return window.astryxForms.openBasket({items:ids.map(id=>({id,name:data[id][1].startsWith(data[id][0])?data[id][1]:data[id][0]+' · '+data[id][1],size:data[id][2],quantity:cart[id]})),site:siteName(),onQuantity:(id,value)=>{cart[id]=value;render()},onRemove:id=>{delete cart[id];render()},onEdit:()=>locationForm(basket),onShare:shareList,onDownload:downloadList,onPay:payment,onBrowse:()=>{d.close();products.scrollIntoView()}})
 show('Your basket',ids.length?'<button class=edit id=siteEdit onclick="locationForm(basket)"></button>'+ids.map(i=>`<div class="row item"><div>${data[i][1].startsWith(data[i][0])?"":data[i][0]+" · "}${data[i][1]}<br><small style="margin-top:6px;letter-spacing:0">${data[i][2]}</small></div><input type=number aria-label="Quantity" min=1 max=99999 value="${cart[i]}" onchange="this.value=cart[${i}]=Math.min(99999,Math.max(1,Math.floor(+this.value)));render()"><button aria-label="Remove" onclick="delete cart[${i}];render();basket()">✕</button></div>`).join('')+'<p>Share your list with a supplier to request current prices and delivery charges.</p><button class=orange onclick="shareList()">Share via WhatsApp ↗</button><button onclick="downloadList()">Download list ↓</button><button class=dark onclick="payment()">Pay a quote</button>':'<p>Your basket is empty.</p><button class=orange onclick="d.close();products.scrollIntoView()">Browse materials →</button>');if(ids.length)document.getElementById('siteEdit').textContent=siteName()+' · Edit'}
 function list(){return localized('Please quote these materials including delivery.')+'\n'+(accountStore.town?localized('Site')+' '+siteName()+'\n':'')+Object.keys(cart).map(i=>cart[i]+' × '+data[i].slice(0,3).join(' · ')).join('\n')}
 function shareList(){if(!accountStore.town)return locationForm(basket);window.open('https://wa.me/?text='+encodeURIComponent(list()),'_blank','noopener')}
 function downloadList(){let a=document.createElement('a');a.href='data:text/plain;charset=utf-8,'+encodeURIComponent(list());a.download='Nirmiti-quote.txt';a.click()}
-function calc(){show('Concrete volume','<p>Estimate concrete for a rectangular slab using dimensions from your engineer.</p><form onsubmit="event.preventDefault();result.textContent=(lengthM.value*widthM.value*depthMM.value/1000).toFixed(3)+\' m³ of concrete before wastage\'">'+['Length (m)','Width (m)','Thickness (mm)'].map((s,i)=>s+'<input required type=number min=0.001 step=any aria-label="'+s+'" id="'+['lengthM','widthM','depthMM'][i]+'">').join('')+'<button class=dark>Calculate volume</button><br><output id=result></output></form>')}
+function calc(){if(window.astryxForms)return window.astryxForms.openCalculator();show('Concrete volume','<p>Estimate concrete for a rectangular slab using dimensions from your engineer.</p><form onsubmit="event.preventDefault();result.textContent=(lengthM.value*widthM.value*depthMM.value/1000).toFixed(3)+\' m³ of concrete before wastage\'">'+['Length (m)','Width (m)','Thickness (mm)'].map((s,i)=>s+'<input required type=number min=0.001 step=any aria-label="'+s+'" id="'+['lengthM','widthM','depthMM'][i]+'">').join('')+'<button class=dark>Calculate volume</button><br><output id=result></output></form>')}
 render()
 const byId=id=>document.getElementById(id)
 function siteName(){return accountStore.town?accountStore.town+' · '+accountStore.pin:'Set site location'}
@@ -163,6 +164,7 @@ function locationForm(next){
 const roles=['Civil engineer','Interior designer','Skilled labour']
 const tasks=[['Free initial consultation','Site visit','Building plan','Cost estimate','Construction supervision'],['Free initial consultation','Home consultation','Kitchen design','Room layout','Full home interior'],['Mason','Electrician','Plumber','Carpenter','Painter','General labourer']]
 function service(i){
+ if(window.astryxForms)return window.astryxForms.openService({title:roles[i],tasks:tasks[i],site:{town:accountStore.town,pin:accountStore.pin},isLabour:i===2,onSubmit:v=>{accountStore.town=v.town;accountStore.pin=v.pin;refreshPlace();const message=[localized('Please confirm availability and any follow-up fees for')+' '+localized(roles[i])+'.',localized(v.task),v.workers?localized('Workers needed')+' '+v.workers:'',siteName(),localized('Preferred date')+' '+v.when,v.notes].filter(Boolean).join('\n');window.open('https://wa.me/?text='+encodeURIComponent(message),'_blank','noopener')}})
  show(roles[i],`<p>Request availability and confirm any fees for follow-up work. Choose your contact in WhatsApp.</p>
  <form id="job">Work required<select name="task" aria-label="Work required">${tasks[i].map(v=>'<option value="'+v+'">'+v+'</option>').join('')}</select>
  ${i===2?'Workers needed<input aria-label="Workers needed" name="workers" required type="number" min="1" max="500" value="1">':''}
@@ -189,6 +191,7 @@ const methods=[
  ['Cards & net banking','#27374c','']
 ]
 function payment(){
+ if(window.openAstryxPayment)return window.openAstryxPayment()
  show('Pay a quote',`<div id="payMethods" role="group" aria-label="Payment method">${methods.map(([title,color],i)=>`<button onclick="choosePay(${i})" aria-pressed="false"><i style="--ink:${color}"></i>${title}</button>`).join('')}</div>
  <div id="payBody"></div><p class="advice">Verify the recipient and amount before paying. Enter your PIN only in your UPI app. Keep your receipt as Nirmiti cannot confirm payment status.</p>`)
  choosePay(0)

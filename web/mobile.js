@@ -37,6 +37,7 @@ function codeStep(parent,send,finish,back){
  cooldown();input.focus()
 }
 async function mobileSettings(notice=''){
+ if(window.astryxForms)return window.astryxForms.openSettings({profile,call:(path,body)=>{if(saving||changed)throw Error('Saving…');return mobileApi(path,body)},onSaved:data=>{Object.assign(profile,data.profile);sessionStorage.workspace=JSON.stringify(profile);sessionStorage.revision=data.revision}})
  show('Settings','<div id=mobilePanel></div>')
  const panel=byId('mobilePanel')
  const canVerify=!!profile.phone&&!profile.verifiedAt

@@ -20,6 +20,7 @@ function filterShop(type){cat=type;q.value='';render();byId('products').scrollIn
 let draft
 function planner(chosen=null,boq=false,area=null){
  const p=draft||state.plan||{},tier=chosen??p.tier??1
+ if(window.openAstryxPlanner)return window.openAstryxPlanner({ ...p, tier, area:area??p.area??1000, floors:p.floors??1, rate:chosen===null&&p.rate?p.rate:packs[tier][1], city:accountStore.town||p.city||'' },boq,values=>{draft=values;report()})
  wide(boq?tr('Bill of quantities','साहित्याचा अंदाज','सामग्री का अनुमान'):tr('Plan my home','घराचे नियोजन','घर की योजना'),`<form id=planForm>
  <div class=duo>
  ${field(tr('Built-up area per floor (sq ft)','प्रति मजला क्षेत्रफळ (चौ. फूट)','प्रति मंज़िल क्षेत्रफल (वर्ग फुट)'),'area',area??p.area??1000,'type=number min=1 max=100000 required')}
@@ -73,10 +74,11 @@ function compare(type=1,first=null){
  if(first!==null)ids.unshift(...ids.splice(ids.indexOf(first),1))
  wide('Compare products',`<div class=row>${cats.slice(1).map((c,i)=>`<button class="${type===i+1?'active':''}" onclick="compare(${i+1})">${c}</button>`).join('')}</div><form id=pair class=duo>${[0,1].map(i=>selectField('Product '+(i+1),'item'+i,ids.map(n=>data[n].slice(0,3).join(' · ')),i)).join('')}</form><div class=duo id=versus></div><p>Ask your supplier for delivered prices and availability.</p>`)
  const f=byId('pair')
- f.onchange=()=>{byId('versus').innerHTML=Array.from(f.elements).map(el=>{
- const i=ids[el.value]
- return `<div class=panel>${guide(i)}<p>${data[i][2]}</p><button class=dark onclick="add(${i});if(byId('pair')) byId('pair').onchange()">${cart[i]?'View basket':'Add to basket'}</button></div>`}).join('')}
- f.onchange()
+ const update=values=>{byId('versus').innerHTML=values.map(value=>{
+ const i=ids[value]
+ return `<div class=panel>${guide(i)}<p>${data[i][2]}</p><button class=dark onclick="if(cart[${i}])basket();else{add(${i});compare(${type},${i})}">${cart[i]?'View basket':'Add to basket'}</button></div>`}).join('')}
+ if(window.astryxForms){window.astryxForms.mountCompare(f,ids.map(n=>data[n].slice(0,3).join(' · ')),update);update(['0','1']);return}
+ f.onchange=()=>update(Array.from(f.elements).map(el=>el.value));f.onchange()
 }
 const logs=['Expense','Order','Invoice','Labour attendance','Consultation','Materials needed']
 function project(){
@@ -92,12 +94,14 @@ function project(){
  ${state.entries.map((x,i)=>`<div class=panel><div class=row><b>${logs[x.kind]} · ${esc(x.day)}</b><button onclick="state.entries.splice(${i},1);persist();project()">Remove</button></div><span data-original>${esc(x.text)}</span> ${x.cost?money(x.cost):''}</div>`).join('')}
  ${state.entries.length?'<button onclick="exportLog()">Download project log ↓</button>':''}`)
  const f=byId('record')
+ if(window.astryxForms){window.astryxForms.mountProgress(byId('percent').parentElement,state.progress||0,value=>{state.progress=value;persist()});window.astryxForms.mountRecord(f,logs,value=>{state.entries.unshift(value);persist();project()});return}
  f.elements.kind.onchange=()=>{const a=f.elements.cost;a.disabled=a.parentElement.hidden=f.elements.kind.value!=='0'}
  f.onsubmit=e=>{e.preventDefault();state.entries.unshift(formValues(f));persist();project()}
 }
 function exportLog(){downloadCSV('Nirmiti-project',[['Type','Date','Details','Expense INR'].map(localized),...state.entries.map(x=>[localized(logs[x.kind]),x.day,x.text,x.cost||''])])}
 function feedback(){
  wide('Share your experience','<form id=story>'+field('What helped with your project?','message','','required maxlength=500')+'<p>Choose your contact on WhatsApp. Sending feedback does not publish it.</p><button class=dark>Share on WhatsApp ↗</button></form>')
+ if(window.astryxForms)return window.astryxForms.mountFeedback(byId('story'),whatsapp)
  byId('story').onsubmit=e=>{e.preventDefault();whatsapp(formValues(e.target).message)}
 }
 function detail(id,i){
@@ -110,10 +114,15 @@ function detail(id,i){
  <p id=costLine></p><div class=row><button class=dark>${cart[i]?'Update':'Add to'} basket</button><button type=button id=quoteItem>Request bulk quote ↗</button></div></form></div>
  <h3>Explore related options</h3><p>Confirm suitability before switching products.</p>${suggestions.map(n=>`<button class=edit onclick="detail(${brands.findIndex(x=>x.ids.includes(n))},${n})">${data[n][0]} · ${data[n][1]} →</button>`).join('')}<button class=dark onclick="compare(${b.type},${i})">Compare products</button>`)
  const f=byId('quantity'),qty=f.elements.qty,price=f.elements.price
+ if(window.astryxForms)return window.astryxForms.mountQuantity(f,{initial:cart[i]||1,inBasket:!!cart[i],onAdd:value=>{cart[i]=value;render();basket()},onQuote:value=>whatsapp(localized('Please quote your delivered price and availability for')+' '+value+' × '+brand+' '+name+' · '+size+(accountStore.town?' at '+siteName():''))})
  f.oninput=()=>{byId('costLine').textContent=price.value&&f.checkValidity()?'Estimated subtotal '+(qty.value*price.value).toLocaleString('en-IN',{style:'currency',currency:'INR'}):'Enter a quoted unit price to calculate your subtotal.'}
  f.oninput()
  f.onsubmit=e=>{e.preventDefault();cart[i]=+qty.value;render();basket()}
  byId('quoteItem').onclick=()=>{if(f.reportValidity())whatsapp(localized('Please quote your delivered price and availability for')+' '+qty.value+' × '+brand+' '+name+' · '+size+(accountStore.town?' at '+siteName():''))}
 }
 
-if(demoMode&&location.hash==='#plan'){planner();history.replaceState(null,'','./home.html')}
+if(demoMode&&location.hash==='#plan'){
+ const openPlan=()=>{if(location.hash==='#plan'){planner();history.replaceState(null,'','./home.html')}}
+ window.addEventListener('nirmiti-ready',openPlan,{once:true})
+ setTimeout(openPlan,3000)
+}
