@@ -33,6 +33,36 @@ function House() {
   return <div className="house-scene" ref={host} />
 }
 
+const designs = [
+  ['living.png', 'Living room with a sage green sofa', 'Living spaces'],
+  ['dining.png', 'Dining area with timber furniture and artwork', 'Dining'],
+  ['bedroom-green.png', 'Bedroom with botanical artwork and green accents', 'Bedrooms'],
+  ['kitchen.png', 'Kitchen with sage green cabinets', 'Kitchens'],
+  ['bedroom-peach.png', 'Bedroom with a peach upholstered headboard', 'Bedrooms'],
+  ['living-detail.png', 'Living room media wall with timber detailing', 'Details'],
+  ['kitchen-detail.png', 'Kitchen cabinetry and utility area', 'Kitchens'],
+  ['bedroom-peach-front.png', 'Front view of the peach bedroom design', 'Bedrooms'],
+  ['entry.png', 'Timber entry door and console', 'Entryways'],
+]
+
+function Portfolio() {
+  return <section className="design-showcase" aria-labelledby="design-heading">
+    <div className="design-heading"><div><span className="feature-kicker">DESIGNED FOR REAL LIFE</span>
+      <h2 id="design-heading">Spaces with a story.</h2></div>
+      <p>A closer look at the interiors and thoughtful details behind our designs.</p></div>
+    <div className="design-grid">{designs.map(([file, alt, category], index) =>
+      <figure className={index === 0 ? 'design-card design-card-featured' : 'design-card'} key={file}>
+        <img src={'assets/designs/' + file} alt={alt} loading="lazy" />
+        <figcaption><span>{category}</span><small>DESIGN VISUALISATION</small></figcaption>
+      </figure>)}</div>
+    <div className="tour-heading"><div><span className="feature-kicker">STEP INSIDE</span><h3>See the spaces in motion.</h3></div><p>Walk through interiors and discover the details that bring them to life.</p></div>
+    <div className="design-tours">
+      <figure><video controls preload="metadata" playsInline aria-label="Living and dining room video tour"><source src="assets/designs/living-tour.mp4" type="video/mp4" /></video><figcaption>Living &amp; dining <span>VIDEO TOUR</span></figcaption></figure>
+      <figure><video controls preload="metadata" playsInline aria-label="Bedroom video tour"><source src="assets/designs/bedroom-tour.mp4" type="video/mp4" /></video><figcaption>A soft, considered bedroom <span>VIDEO TOUR</span></figcaption></figure>
+    </div>
+  </section>
+}
+
 function Feature() {
   const isEntry = !!document.getElementById('demo')
   return <Theme theme={neutralTheme} mode="light"><div className="nirmiti-feature">
@@ -42,7 +72,7 @@ function Feature() {
       <Button variant="primary" label="Plan a home for free" onClick={() => isEntry ? window.startDemo('plan') : window.planner()} />
       <div className="feature-note"><span>01 / 03</span><span>YOUR HOME, YOUR JOURNEY</span></div>
     </div><div className="feature-visual"><House /><span className="scene-caption">A HOME BEGINS WITH AN IDEA <b>↗</b></span></div>
-  </div></Theme>
+  </div><Portfolio /></Theme>
 }
 
 const target = document.getElementById('nirmiti-feature')
