@@ -5,3 +5,5 @@ Concrete Block Wall 03: https://polyhaven.com/a/concrete_block_wall_03
 Rectangular Paving: https://polyhaven.com/a/rectangular_paving
 Kloofendal 48d Partly Cloudy (Pure Sky): https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
 Shrub 02: https://polyhaven.com/a/shrub_02
+house-depth.png: estimated from the project's home.jpg reference using Depth Anything V2 Small (Apache 2.0), via https://huggingface.co/spaces/HuggingLaurens/Depth-Anything-V2-small
+Model: https://huggingface.co/depth-anything/Depth-Anything-V2-Small

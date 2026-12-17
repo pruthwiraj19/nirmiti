@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Theme, Button } from '@astryxdesign/core'
 import { neutralTheme } from '@astryxdesign/theme-neutral'
@@ -21,15 +21,16 @@ window.astryxForms = forms
 window.dispatchEvent(new Event('nirmiti-ready'))
 if (document.getElementById('auth')) window.login()
 
-function House() {
+function House({ mode }) {
   const host = useRef(null)
   useEffect(() => {
     let dispose = () => {}, cancelled = false
-    import('./scene.js').then(({ mountHouse }) => {
-      if (!cancelled) dispose = mountHouse(host.current)
+    const load = mode === 'photo' ? import('./relief.js').then(module => module.mountRelief) : import('./scene.js').then(module => module.mountHouse)
+    load.then(mount => {
+      if (!cancelled) dispose = mount(host.current)
     }).catch(() => {})
     return () => { cancelled = true; dispose() }
-  }, [])
+  }, [mode])
   return <div className="house-scene" ref={host} />
 }
 
@@ -65,13 +66,14 @@ function Portfolio() {
 
 function Feature() {
   const isEntry = !!document.getElementById('demo')
+  const [houseMode, setHouseMode] = useState('photo')
   return <Theme theme={neutralTheme} mode="light"><div className="nirmiti-feature">
     <div className="feature-copy"><span className="feature-kicker">MADE FOR THE WAY YOU BUILD</span>
       <h2>A little planning.<br /><em>A place of your own.</em></h2>
       <p>From the first sketch to the final detail, make your next decision with confidence.</p>
       <Button variant="primary" label="Plan a home for free" onClick={() => isEntry ? window.startDemo('plan') : window.planner()} />
       <div className="feature-note"><span>01 / 03</span><span>YOUR HOME, YOUR JOURNEY</span></div>
-    </div><div className="feature-visual"><House /><span className="scene-caption">A HOME BEGINS WITH AN IDEA <b>↗</b></span></div>
+    </div><div className="feature-visual"><House mode={houseMode} /><button className="scene-switch" onClick={() => setHouseMode(houseMode === 'photo' ? 'model' : 'photo')}>{houseMode === 'photo' ? 'View 3D concept' : 'View 3D photo'}</button><span className="scene-caption">{houseMode === 'photo' ? '3D PHOTO · DRAG TO EXPLORE' : '3D CONCEPT · DRAG TO ROTATE'} <b>↗</b></span></div>
   </div><Portfolio /></Theme>
 }
 
