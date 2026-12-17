@@ -36,7 +36,7 @@ for (const file of ['index.html', 'home.html']) {
   else html = html.replace(/<main>\s*<section>/, '<main>\n<div id="nirmiti-feature"></div>\n<section>')
   await writeFile(name, html.replace('</html>', `<link rel="stylesheet" href="${cssName}"><script type="module" src="${jsName}"></script></html>`))
 }
-const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf' }
+const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.gltf': 'model/gltf+json', '.bin': 'application/octet-stream', '.hdr': 'application/octet-stream', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf' }
 const assets = {}
 async function collect(dir) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
