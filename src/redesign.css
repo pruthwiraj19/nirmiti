@@ -71,6 +71,16 @@ body:has(#sessionBar) .outline { color:var(--forest); border-color:#b8c4b5; }
 .block h2 { color:var(--ink); }
 .tiles button,.three>div,.three>button,.panel { border-color:var(--border); border-radius:4px 4px 18px 4px; background:#fffdf8; }
 .tiles button:hover,.three button:hover { background:#f9f4e9; border-color:#c69c83; }
+.image-note { display:block; padding:4px 8px 8px; color:#69746d; font-size:11px; text-align:center; }
+.material-videos { margin-top:38px; }
+.material-videos h3 { font-size:25px; margin:0; }
+.material-videos > p { margin:8px 0 20px; }
+.video-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+.video-card { overflow:hidden; border:1px solid var(--border); border-radius:4px 4px 18px 4px; background:#fffdf8; }
+.video-card iframe { display:block; width:100%; aspect-ratio:16/9; border:0; background:#28392e; }
+.video-card h4 { margin:18px 18px 4px; font-size:17px; }
+.video-card p { margin:0 18px 18px; font-size:13px; }
+.video-card a { color:var(--clay); }
 .icon { background:#f5e7d4; color:var(--clay); border-radius:4px 4px 12px 4px; }
 .steps,.support { background:#e9efe4; }
 #categories button { background:#f4eee1; }
@@ -96,6 +106,7 @@ footer { border-top:1px solid var(--border); margin-top:60px; }
  .design-tours video { height:280px; }
  .design-tours figcaption { display:block; }
  .design-tours figcaption span { display:block; margin-top:5px; }
+ .video-grid { grid-template-columns:1fr; }
  .intro { margin:44px auto 25px; }
  .block { margin-top:42px; }
 }

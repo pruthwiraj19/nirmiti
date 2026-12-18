@@ -76,14 +76,21 @@ const guides={
 69:['','Fe 500D is a ductile steel grade. It can stretch under load before breaking.','Reinforced concrete frames designed for Fe 500D.']
 }
 function guideKey(i){return data.findIndex(x=>x[0]===data[i][0]&&x[1]===data[i][1])}
+function productImage(i){
+ const key=guideKey(i),pic=guides[key][0]
+ if(pic)return {url:`products/${pic}.webp`,source:sources[pic]||sources[pic.replace(/\d+$/,'')]}
+ const fallback=key===50?'products/illustration-socket.png':key===55?'products/illustration-breaker.png':`p${key===51?4:data[i][3]}.jpg`
+ return {url:fallback,illustrative:true}
+}
 function guide(i){
- const [pic,feature,use]=guides[guideKey(i)]
- const source=sources[pic]||sources[pic.replace(/\d+$/,'')]
- return `<div class=learn>${pic?`<a class=shot href="${source}" target="_blank" rel="noopener"><img loading="lazy" src="products/${pic}.webp" alt="${data[i][1]}"><span>Manufacturer ↗</span></a>`:''}<div><h3>${data[i][1]}</h3><p><b>Key feature</b> ${feature}</p><p><b>Typical use</b> ${use}</p></div></div>`
+ const [,feature,use]=guides[guideKey(i)],image=productImage(i)
+ const picture=`<img loading="lazy" src="${image.url}" alt="${image.illustrative?'Illustrative image of ':''}${data[i][1]}">`
+ const visual=image.illustrative?`<div class=shot>${picture}<span>Illustrative image</span></div>`:`<a class=shot href="${image.source}" target="_blank" rel="noopener">${picture}<span>Manufacturer ↗</span></a>`
+ return `<div class=learn>${visual}<div><h3>${data[i][1]}</h3><p><b>Key feature</b> ${feature}</p><p><b>Typical use</b> ${use}</p></div></div>`
 }
 function cover(ids,b){
- const pic=ids.map(i=>guides[guideKey(i)][0]).find(Boolean)
- return pic?`<img src="products/${pic}.webp" alt="">`:`<span class=wordmark>${b.name}</span>`
+ const selected=ids.find(i=>guides[guideKey(i)][0])??ids[0],image=productImage(selected)
+ return `<img src="${image.url}" alt="">${image.illustrative?'<span class=image-note>Illustrative image</span>':''}`
 }
 function matches(b){
  const terms=q.value.trim().split(/\s+/).map(normal)
@@ -114,7 +121,7 @@ function browse(id,all=false){
  if(!groups.has(name))groups.set(name,[])
  groups.get(name).push(i)
  }
- show(b.name,`<p>${cats[b.type]} · ${ids.length} of ${b.ids.length} options</p><p class=advice>${b.type===3?"Have an electrician confirm ratings and wire sizes.":"Follow your engineer’s specified grade and dimensions."} Photos show product ranges. Check the selected size below.</p>
+ show(b.name,`<p>${cats[b.type]} · ${ids.length} of ${b.ids.length} options</p><p class=advice>${b.type===3?"Have an electrician confirm ratings and wire sizes.":"Follow your engineer’s specified grade and dimensions."} Illustrative images are labelled. Check the selected size below.</p>
  ${ids.length<b.ids.length?'<button class=edit onclick="browse('+id+',true)">Show full range →</button>':''}
  ${Array.from(groups,([name,variants])=>`<div class=family>${guide(variants[0])}${variants.map(i=>`<div class="row variant"><button class=spec onclick="detail(${id},${i})">${data[i][2]} · Details ↗</button><button class="${cart[i]?'dark':''}" onclick="pick(${i},this)">${cart[i]?'✓ In basket':'+ Add'}</button></div>`).join('')}</div>`).join('')}
  <div class="row actions"><button onclick="d.close()">Keep browsing</button><button class=dark onclick="basket()">Basket (<span id=total>${count.textContent}</span>)</button></div>`)
