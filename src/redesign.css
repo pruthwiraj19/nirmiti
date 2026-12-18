@@ -75,6 +75,7 @@ body:has(#sessionBar) .outline { color:var(--forest); border-color:#b8c4b5; }
 .steps,.support { background:#e9efe4; }
 #categories button { background:#f4eee1; }
 dialog { background:#fffdf8; color:var(--ink); border-radius:4px 4px 22px 4px; }
+dialog.astryx-dialog > div { min-height:0; overflow-y:auto; overscroll-behavior:contain; }
 footer { border-top:1px solid var(--border); margin-top:60px; }
 @media(max-width:780px) {
  .nirmiti-feature { grid-template-columns:1fr; min-height:0; }
