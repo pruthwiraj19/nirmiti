@@ -2,6 +2,14 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import vm from 'node:vm'
+import { isPuneArea } from '../src/pune.js'
+
+test('the interior designer form matches Pune city and district PIN codes', async () => {
+  const locations = JSON.parse(await readFile(new URL('../web/places.json', import.meta.url), 'utf8'))
+  assert.equal(isPuneArea('Pune', '411001', locations), true)
+  assert.equal(isPuneArea('Baramati', '413102', locations), true)
+  assert.equal(isPuneArea('Nashik', '422001', locations), false)
+})
 
 test('Pranav appears for Pune locations and disappears when the site changes', async () => {
   const html = await readFile(new URL('../web/home.html', import.meta.url), 'utf8')

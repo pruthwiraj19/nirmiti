@@ -87,6 +87,8 @@ body:has(#sessionBar) .outline { color:var(--forest); border-color:#b8c4b5; }
 .designer-feature video { display:block; width:100%; max-height:430px; background:#263b31; border-radius:4px; }
 .designer-contact { display:inline-block; padding:14px 17px; background:#244c3d; color:white; border-radius:8px; font-size:14px; font-weight:600; text-decoration:none; }
 .designer-contact:hover { background:#34634f; }
+.service-area .designer-feature { grid-template-columns:minmax(0,1fr); gap:18px; padding:20px; }
+.service-area .designer-feature video { width:min(100%,260px); max-height:320px; }
 .icon { background:#f5e7d4; color:var(--clay); border-radius:4px 4px 12px 4px; }
 .steps,.support { background:#e9efe4; }
 #categories button { background:#f4eee1; }
