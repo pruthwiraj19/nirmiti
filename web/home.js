@@ -16,6 +16,14 @@ const wide=(title,html)=>show(title,'<div class=wide>'+html+'</div>')
 function tr(en){return en}
 byId('packages').innerHTML=packs.map(([name,rate,desc],i)=>`<div><h3>${name}</h3><strong>${money(rate)} / sq ft</strong><p>${desc}</p><button class=dark onclick="planner(${i})">Plan with ${name} →</button></div>`).join('')
 byId('workers').innerHTML=roles.map((name,i)=>`<div><img loading=lazy src="pro${i}.jpg" alt=""><h3>${name}</h3><p>${tasks[i].slice(i===2?0:1).join(' · ')}</p><button class=dark onclick="service(${i})">${i===2?'Request labour':'Request free consultation'} →</button></div>`).join('')
+let punePins=new Set()
+window.updatePuneDesigner=()=>{
+ const panel=byId('puneDesigner')
+ panel.hidden=!(String(accountStore.town||'').trim().toLowerCase()==='pune'||punePins.has(String(accountStore.pin||'')))
+ if(panel.hidden)panel.querySelector('video').pause()
+}
+window.updatePuneDesigner()
+fetch('places.json').then(r=>{if(!r.ok)throw Error('Location directory unavailable');return r.json()}).then(places=>{punePins=new Set(places.filter(place=>place[1]==='Pune').map(place=>String(place[2])));window.updatePuneDesigner()}).catch(()=>{})
 function filterShop(type){cat=type;q.value='';render();byId('products').scrollIntoView()}
 let draft
 function planner(chosen=null,boq=false,area=null){

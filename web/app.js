@@ -148,7 +148,7 @@ function calc(){if(window.astryxForms)return window.astryxForms.openCalculator()
 render()
 const byId=id=>document.getElementById(id)
 function siteName(){return accountStore.town?accountStore.town+' · '+accountStore.pin:'Set site location'}
-function refreshPlace(){byId('place').textContent=siteName()}
+function refreshPlace(){byId('place').textContent=siteName();window.updatePuneDesigner?.()}
 refreshPlace()
 function locationFields(){return '<div>Village, town or city<input name="town" aria-label="Village, town or city" maxlength="65" placeholder="e.g. Nashik" required pattern=".*\\S.*">Site PIN code<input aria-label="Site PIN code" name="pin" inputmode="numeric" pattern="[1-9][0-9]{5}" maxlength="6" placeholder="6 digits" required></div>'}
 function fillSite(f){
