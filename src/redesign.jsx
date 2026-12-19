@@ -58,8 +58,8 @@ function Portfolio() {
       </figure>)}</div>
     <div className="tour-heading"><div><span className="feature-kicker">STEP INSIDE</span><h3>See the spaces in motion.</h3></div><p>Walk through interiors and discover the details that bring them to life.</p></div>
     <div className="design-tours">
-      <figure><video controls preload="metadata" playsInline aria-label="Living and dining room video tour"><source src="assets/designs/living-tour.mp4" type="video/mp4" /></video><figcaption>Living &amp; dining <span>VIDEO TOUR</span></figcaption></figure>
-      <figure><video controls preload="metadata" playsInline aria-label="Bedroom video tour"><source src="assets/designs/bedroom-tour.mp4" type="video/mp4" /></video><figcaption>A soft, considered bedroom <span>VIDEO TOUR</span></figcaption></figure>
+      <figure><video controls preload="metadata" playsInline aria-label="Living and dining room video tour"><source src="assets/designs/living-tour.mp4?v=ambient-1" type="video/mp4" /></video><figcaption>Living &amp; dining <span>VIDEO TOUR</span></figcaption></figure>
+      <figure><video controls preload="metadata" playsInline aria-label="Bedroom video tour"><source src="assets/designs/bedroom-tour.mp4?v=ambient-1" type="video/mp4" /></video><figcaption>A soft, considered bedroom <span>VIDEO TOUR</span></figcaption></figure>
     </div>
   </section>
 }
